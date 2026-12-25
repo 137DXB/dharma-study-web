@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0" />
+<title>大圆满心性休息大车疏科判 · 可缩放交互图谱</title>
+<style>
+  :root {
+    --bg: #FBF8F1;
+    --panel: #FFFFFF;
+    --panel-soft: #F5EFE2;
+    --border: #E5DBC8;
+    --text: #2A241E;
+    --muted: #726557;
+    --accent: #8C2D19;
+    --accent-soft: #F9EBE6;
+    --gold: #B07D2B;
+    --highlight: #FFF0A6;
+    --highlight-border: #D9820B;
+    --shadow: 0 4px 18px rgba(42, 36, 30, 0.08);
+    --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-sans); overflow: hidden;
+  }
+  .app {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+  }
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #2B1F1B 0%, #4A241C 60%, #632D1E 100%);
+    color: #FAF5EC;
+    padding: 10px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; z-index: 20; box-shadow: 0 2px 10px rgba(0,0,0,0.16);
+  }
+  .brand {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0; font-family: var(--font-serif); font-size: 19px; font-weight: 700;
+    letter-spacing: 0.06em; color: #FFF8EC;
+  }
+  .brand .meta {
+    font-size: 12px; color: #E2CBB5; opacity: 0.92;
+  }
+  .view-switch {
+    display: inline-flex; background: rgba(255,255,255,0.12);
+    border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .view-switch button {
+    border: none; background: transparent; color: #F2E3D0;
+    padding: 5px 12px; border-radius: 6px; font-size: 13px; cursor: pointer;
+    transition: all .15s;
+  }
+  .view-switch button.active {
+    background: #FFF8EC; color: #4A241C; font-weight: 600;
+  }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    padding: 8px 16px; display: flex; flex-wrap: wrap; align-items: center;
+    gap: 8px 12px; z-index: 15;
+  }
+  .search-box {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 4px 8px; min-width: 240px; flex: 0 1 310px;
+  }
+  .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(140,45,25,0.12); }
+  .search-box input {
+    border: none; background: transparent; outline: none; width: 100%;
+    font-size: 13px; color: var(--text);
+  }
+  .search-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .btn-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border); background: #FFFFFF; color: var(--text);
+    padding: 5px 10px; border-radius: 7px; font-size: 12.5px; cursor: pointer;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { background: var(--panel-soft); border-color: #CBBBA0; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #FFF; }
+  .btn.primary:hover { background: #732312; }
+  .btn.sm { padding: 3px 7px; font-size: 12px; }
+
+  /* Chapter pills */
+  .chapter-bar {
+    background: var(--panel-soft); border-bottom: 1px solid var(--border);
+    padding: 6px 16px; display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; scrollbar-width: thin; z-index: 14;
+  }
+  .pill {
+    border: 1px solid transparent; background: rgba(255,255,255,0.75);
+    color: var(--text); padding: 4px 10px; border-radius: 999px;
+    font-size: 12.5px; cursor: pointer; white-space: nowrap; transition: all .15s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill:hover { background: #FFF; border-color: #CBBBA0; }
+  .pill.active { background: var(--accent); color: #FFF; font-weight: 600; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* Main Stage */
+  .stage {
+    flex: 1; position: relative; overflow: hidden;
+    background-image: radial-gradient(#DFD5C3 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  #mindmap-svg {
+    width: 100%; height: 100%; cursor: grab; display: block; touch-action: none;
+  }
+  #mindmap-svg.dragging { cursor: grabbing; }
+  .link-path { fill: none; stroke-width: 1.8; opacity: 0.72; transition: opacity .15s; }
+  .node-g { cursor: pointer; }
+  .node-rect {
+    rx: 8; ry: 8; stroke-width: 1.4;
+    transition: filter .15s, stroke-width .15s;
+  }
+  .node-g:hover .node-rect { filter: drop-shadow(0 3px 8px rgba(42,36,30,0.16)); stroke-width: 2; }
+  .node-g.selected .node-rect { stroke-width: 2.5; filter: drop-shadow(0 4px 10px rgba(140,45,25,0.25)); }
+  .node-g.matched .node-rect { fill: var(--highlight) !important; stroke: var(--highlight-border) !important; stroke-width: 2.4; }
+  .node-g.current-match .node-rect { fill: #FFD56B !important; stroke: #B22222 !important; stroke-width: 3; }
+  .node-tag { font-size: 11px; font-weight: 700; }
+  .node-title { font-size: 13px; fill: #231D18; font-weight: 500; }
+  .node-title.root-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; fill: #FFFFFF; }
+  .node-title.pin-title { font-family: var(--font-serif); font-size: 14px; font-weight: 700; }
+  .node-page { font-size: 10.5px; fill: #847566; }
+  .toggle-circle { stroke-width: 1.4; cursor: pointer; }
+  .toggle-text { font-size: 10.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+  /* Floating Zoom Controls */
+  .zoom-controls {
+    position: absolute; right: 16px; bottom: 16px;
+    display: flex; flex-direction: column; gap: 6px;
+    background: rgba(255,255,255,0.94); border: 1px solid var(--border);
+    border-radius: 10px; padding: 6px; box-shadow: var(--shadow); z-index: 12;
+  }
+  .zoom-controls button {
+    width: 34px; height: 32px; border: 1px solid var(--border); border-radius: 6px;
+    background: #FFF; color: var(--text); font-size: 15px; cursor: pointer;
+  }
+  .zoom-controls button:hover { background: var(--panel-soft); }
+  .zoom-level { font-size: 11px; text-align: center; color: var(--muted); }
+
+  /* Outline Mode */
+  #outline-view {
+    display: none; position: absolute; inset: 0; overflow-y: auto;
+    padding: 18px 20px 60px; background: var(--bg);
+  }
+  .outline-inner {
+    max-width: 960px; margin: 0 auto; background: #FFF;
+    border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px;
+    box-shadow: var(--shadow);
+  }
+  .ol-item { margin: 2px 0; }
+  .ol-row {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+    border-radius: 7px; cursor: pointer; line-height: 1.5;
+  }
+  .ol-row:hover { background: var(--panel-soft); }
+  .ol-row.matched { background: var(--highlight); }
+  .ol-row.selected { background: var(--accent-soft); outline: 1px solid #DFB5A7; }
+  .ol-toggle {
+    width: 20px; height: 20px; border-radius: 5px; border: 1px solid var(--border);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; color: var(--muted); flex-shrink: 0; background: #FFF;
+  }
+  .ol-toggle.leaf { visibility: hidden; }
+  .ol-badge {
+    font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 5px;
+    flex-shrink: 0;
+  }
+  .ol-title { font-size: 14px; color: var(--text); }
+  .ol-page { margin-left: auto; font-size: 11.5px; color: var(--muted); flex-shrink: 0; }
+  .ol-children { margin-left: 22px; border-left: 1.5px dashed #E5DBC8; padding-left: 10px; }
+  .ol-children.collapsed { display: none; }
+
+  /* Footer Breadcrumb */
+  footer {
+    background: var(--panel); border-top: 1px solid var(--border);
+    padding: 8px 16px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; font-size: 12.5px; z-index: 15; flex-wrap: wrap;
+  }
+  .breadcrumb {
+    color: var(--text); display: flex; align-items: center; flex-wrap: wrap; gap: 4px;
+    overflow: hidden;
+  }
+  .crumb-sep { color: #B7A994; }
+  .crumb-page {
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; margin-left: 6px;
+  }
+  .tip { color: var(--muted); font-size: 12px; }
+
+  @media (max-width: 720px) {
+    header { padding: 8px 12px; }
+    .brand h1 { font-size: 16px; }
+    .toolbar { padding: 6px 10px; }
+    .search-box { min-width: 160px; flex: 1 1 180px; }
+    .tip { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>大圆满心性休息大车疏 · 科判交互图谱</h1>
+      <span class="meta">全知无垢光尊者造论 · 索达吉堪布译讲 · 显宗初义＋前八品（共 482 个科判节点）</span>
+    </div>
+    <div class="view-switch">
+      <button id="btn-view-map" class="active">🗺️ 可缩放导图</button>
+      <button id="btn-view-outline">📑 折叠大纲</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input id="search-input" type="text" placeholder="搜索科判（如：暇满、地狱、善知识、皈依、安忍…）" />
+      <span id="search-count" class="search-count"></span>
+      <button id="btn-prev" class="btn sm" title="上一个匹配">↑</button>
+      <button id="btn-next" class="btn sm" title="下一个匹配">↓</button>
+    </div>
+    <div class="btn-group">
+      <button class="btn" data-depth="2">收起至八品</button>
+      <button class="btn" data-depth="3">展开至甲级</button>
+      <button class="btn" data-depth="4">展开至乙级</button>
+      <button class="btn" data-depth="99">全部展开</button>
+      <button id="btn-fit" class="btn primary">居中适配</button>
+    </div>
+  </div>
+
+  <div id="chapter-bar" class="chapter-bar"></div>
+
+  <div class="stage">
+    <svg id="mindmap-svg">
+      <g id="viewport"></g>
+    </svg>
+    <div class="zoom-controls" id="zoom-controls">
+      <button id="z-in" title="放大">＋</button>
+      <div class="zoom-level" id="z-label">100%</div>
+      <button id="z-out" title="缩小">－</button>
+      <button id="z-fit" title="适配屏幕" style="font-size:12px;">适配</button>
+    </div>
+    <div id="outline-view">
+      <div class="outline-inner" id="outline-root"></div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="breadcrumb" id="breadcrumb">点击任意科判节点可展开/收起，下方显示完整科判路径与《大车疏》页码</div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="tip">滚轮缩放 · 拖拽平移 · 点击节点展开/收起</span>
+      <button id="btn-copy-path" class="btn sm">复制当前科判路径</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+const DATA = {"id": "n0", "tag": "总纲", "title": "全论分三", "page": "", "depth": 0, "children": [{"id": "n1", "tag": "一", "title": "入造论之初义分二", "page": "098", "depth": 1, "children": [{"id": "n2", "tag": "一", "title": "顶礼", "page": "098", "depth": 2, "children": [], "group": 0}, {"id": "n3", "tag": "二", "title": "立宗", "page": "100", "depth": 2, "children": [], "group": 0}], "group": 0}, {"id": "n4", "tag": "二", "title": "广说真实论义分十三", "page": "104", "depth": 1, "children": [{"id": "n5", "tag": "第一品", "title": "暇满难得品分四", "page": "", "depth": 2, "children": [{"id": "n6", "tag": "甲一", "title": "总说暇满难得", "page": "104", "depth": 3, "children": [{"id": "n7", "tag": "乙一", "title": "略说暇满难得", "page": "104", "depth": 4, "children": [], "group": 1}, {"id": "n8", "tag": "乙二", "title": "广说暇满难得", "page": "105", "depth": 4, "children": [{"id": "n9", "tag": "丙一", "title": "宣说十八暇满", "page": "106", "depth": 5, "children": [], "group": 1}, {"id": "n10", "tag": "丙二", "title": "虽得暇满然无可信之理", "page": "108", "depth": 5, "children": [], "group": 1}, {"id": "n11", "tag": "丙三", "title": "劝勉勤于正法", "page": "109", "depth": 5, "children": [], "group": 1}, {"id": "n12", "tag": "丙四", "title": "今当精进之理", "page": "110", "depth": 5, "children": [], "group": 1}, {"id": "n13", "tag": "丙五", "title": "暇满难得之理", "page": "111", "depth": 5, "children": [], "group": 1}, {"id": "n14", "tag": "丙六", "title": "今若不勤则受轮回之苦", "page": "114", "depth": 5, "children": [], "group": 1}, {"id": "n15", "tag": "丙七", "title": "暇满为诸法之依处", "page": "114", "depth": 5, "children": [], "group": 1}, {"id": "n16", "tag": "丙八", "title": "以比喻说明暇满难得", "page": "115", "depth": 5, "children": [], "group": 1}], "group": 1}], "group": 1}, {"id": "n17", "tag": "甲二", "title": "认识暇满之自性", "page": "116", "depth": 3, "children": [{"id": "n18", "tag": "乙一", "title": "总说", "page": "117", "depth": 4, "children": [], "group": 1}, {"id": "n19", "tag": "乙二", "title": "别说", "page": "117", "depth": 4, "children": [{"id": "n20", "tag": "丙一", "title": "宣说相似人身", "page": "117", "depth": 5, "children": [], "group": 1}, {"id": "n21", "tag": "丙二", "title": "宣说中等人身", "page": "118", "depth": 5, "children": [], "group": 1}, {"id": "n22", "tag": "丙三", "title": "宣说珍宝人身", "page": "119", "depth": 5, "children": [], "group": 1}, {"id": "n23", "tag": "丙四", "title": "当思正法之理由", "page": "121", "depth": 5, "children": [], "group": 1}, {"id": "n24", "tag": "丙五", "title": "如是思维之功德", "page": "122", "depth": 5, "children": [], "group": 1}, {"id": "n25", "tag": "丙六", "title": "于业地修法具大义", "page": "122", "depth": 5, "children": [], "group": 1}], "group": 1}], "group": 1}, {"id": "n26", "tag": "甲三", "title": "明确观察能依所依之自性", "page": "123", "depth": 3, "children": [{"id": "n27", "tag": "乙一", "title": "法之根本为心", "page": "124", "depth": 4, "children": [], "group": 1}, {"id": "n28", "tag": "乙二", "title": "应当日夜精勤修法", "page": "126", "depth": 4, "children": [], "group": 1}, {"id": "n29", "tag": "乙三", "title": "宣说功德令生欢喜", "page": "127", "depth": 4, "children": [], "group": 1}, {"id": "n30", "tag": "乙四", "title": "成办超人善妙之理", "page": "127", "depth": 4, "children": [], "group": 1}, {"id": "n31", "tag": "乙五", "title": "暇满为诸乘之所依", "page": "128", "depth": 4, "children": [], "group": 1}, {"id": "n32", "tag": "乙六", "title": "观修难得之方法", "page": "129", "depth": 4, "children": [], "group": 1}], "group": 1}, {"id": "n33", "tag": "甲四", "title": "回向本品善根", "page": "130", "depth": 3, "children": [], "group": 1}], "group": 1}, {"id": "n34", "tag": "第二品", "title": "寿命无常品分五", "page": "", "depth": 2, "children": [{"id": "n35", "tag": "甲一", "title": "略说", "page": "132", "depth": 3, "children": [], "group": 2}, {"id": "n36", "tag": "甲二", "title": "广说", "page": "133", "depth": 3, "children": [{"id": "n37", "tag": "乙一", "title": "所爱之身亦是无常", "page": "133", "depth": 4, "children": [], "group": 2}, {"id": "n38", "tag": "乙二", "title": "得梵天果亦是无常", "page": "137", "depth": 4, "children": [], "group": 2}, {"id": "n39", "tag": "乙三", "title": "乃变化性故为无常", "page": "139", "depth": 4, "children": [], "group": 2}, {"id": "n40", "tag": "乙四", "title": "器情世界皆为无常", "page": "140", "depth": 4, "children": [], "group": 2}, {"id": "n41", "tag": "乙五", "title": "以诸佛佛子示现涅槃而说无常", "page": "146", "depth": 4, "children": [], "group": 2}, {"id": "n42", "tag": "乙六", "title": "以无增唯减而说无常", "page": "147", "depth": 4, "children": [], "group": 2}, {"id": "n43", "tag": "乙七", "title": "外内皆为无常", "page": "149", "depth": 4, "children": [], "group": 2}, {"id": "n44", "tag": "乙八", "title": "以比喻说明无常", "page": "150", "depth": 4, "children": [], "group": 2}, {"id": "n45", "tag": "乙九", "title": "终舍一切故为无常", "page": "151", "depth": 4, "children": [], "group": 2}, {"id": "n46", "tag": "乙十", "title": "三世均为无常", "page": "153", "depth": 4, "children": [], "group": 2}, {"id": "n47", "tag": "乙十一", "title": "三有皆是无常", "page": "154", "depth": 4, "children": [], "group": 2}, {"id": "n48", "tag": "乙十二", "title": "刹那亦无常", "page": "155", "depth": 4, "children": [], "group": 2}, {"id": "n49", "tag": "乙十三", "title": "诸缘时境皆无常", "page": "156", "depth": 4, "children": [], "group": 2}], "group": 2}, {"id": "n50", "tag": "甲三", "title": "劝勉精进", "page": "157", "depth": 3, "children": [{"id": "n51", "tag": "乙一", "title": "具足上师窍诀时当修法", "page": "157", "depth": 4, "children": [], "group": 2}, {"id": "n52", "tag": "乙二", "title": "若不精勤则不得解脱", "page": "158", "depth": 4, "children": [], "group": 2}, {"id": "n53", "tag": "乙三", "title": "于不听善妙教诲者生悲心", "page": "159", "depth": 4, "children": [], "group": 2}], "group": 2}, {"id": "n54", "tag": "甲四", "title": "结行", "page": "163", "depth": 3, "children": [{"id": "n55", "tag": "乙一", "title": "欲越轮回者当观无常之理", "page": "163", "depth": 4, "children": [], "group": 2}, {"id": "n56", "tag": "乙二", "title": "宣说功德", "page": "165", "depth": 4, "children": [], "group": 2}], "group": 2}, {"id": "n57", "tag": "甲五", "title": "回向本品善根", "page": "167", "depth": 3, "children": [], "group": 2}], "group": 2}, {"id": "n58", "tag": "第三品", "title": "轮回痛苦品分四", "page": "", "depth": 2, "children": [{"id": "n59", "tag": "甲一", "title": "总说痛苦自性", "page": "169", "depth": 3, "children": [{"id": "n60", "tag": "乙一", "title": "略说痛苦", "page": "169", "depth": 4, "children": [], "group": 3}, {"id": "n61", "tag": "乙二", "title": "宣说痛苦之比喻", "page": "170", "depth": 4, "children": [], "group": 3}, {"id": "n62", "tag": "乙三", "title": "宣说为欲所诱之比喻", "page": "171", "depth": 4, "children": [], "group": 3}, {"id": "n63", "tag": "乙四", "title": "不断受六道痛苦逼迫", "page": "173", "depth": 4, "children": [], "group": 3}, {"id": "n64", "tag": "乙五", "title": "怨亲不定之理", "page": "173", "depth": 4, "children": [], "group": 3}, {"id": "n65", "tag": "乙六", "title": "投生无数痛苦之理", "page": "174", "depth": 4, "children": [], "group": 3}, {"id": "n66", "tag": "乙七", "title": "纵得梵天乐之果亦终将受苦之理", "page": "175", "depth": 4, "children": [], "group": 3}, {"id": "n67", "tag": "乙八", "title": "变化之性故痛苦", "page": "176", "depth": 4, "children": [], "group": 3}], "group": 3}, {"id": "n68", "tag": "甲二", "title": "分别广说", "page": "179", "depth": 3, "children": [{"id": "n69", "tag": "乙一", "title": "迷基", "page": "179", "depth": 4, "children": [{"id": "n70", "tag": "丙一", "title": "宣说三界迷乱之所依", "page": "179", "depth": 5, "children": [], "group": 3}, {"id": "n71", "tag": "丙二", "title": "宣说八识聚迷乱之基", "page": "182", "depth": 5, "children": [], "group": 3}], "group": 3}, {"id": "n72", "tag": "乙二", "title": "迷理", "page": "185", "depth": 4, "children": [{"id": "n73", "tag": "丙一", "title": "了知本面而解脱与未知本面而迷乱之理", "page": "185", "depth": 5, "children": [], "group": 3}, {"id": "n74", "tag": "丙二", "title": "以我所执漂泊轮回受苦之理", "page": "199", "depth": 5, "children": [], "group": 3}], "group": 3}, {"id": "n75", "tag": "乙三", "title": "分类", "page": "200", "depth": 4, "children": [{"id": "n76", "tag": "丙一", "title": "地狱之苦", "page": "200", "depth": 5, "children": [{"id": "n77", "tag": "丁一", "title": "热地狱之苦", "page": "200", "depth": 6, "children": [{"id": "n78", "tag": "戊一", "title": "复活地狱之苦", "page": "201", "depth": 7, "children": [], "group": 3}, {"id": "n79", "tag": "戊二", "title": "黑绳地狱之苦", "page": "203", "depth": 7, "children": [], "group": 3}, {"id": "n80", "tag": "戊三", "title": "众合地狱之苦", "page": "204", "depth": 7, "children": [], "group": 3}, {"id": "n81", "tag": "戊四", "title": "号叫地狱之苦", "page": "205", "depth": 7, "children": [], "group": 3}, {"id": "n82", "tag": "戊五", "title": "大号叫地狱之苦", "page": "206", "depth": 7, "children": [], "group": 3}, {"id": "n83", "tag": "戊六", "title": "烧热地狱之苦", "page": "207", "depth": 7, "children": [], "group": 3}, {"id": "n84", "tag": "戊七", "title": "极热地狱之苦", "page": "208", "depth": 7, "children": [], "group": 3}, {"id": "n85", "tag": "戊八", "title": "无间地狱之苦", "page": "209", "depth": 7, "children": [], "group": 3}, {"id": "n86", "tag": "戊九", "title": "彼等之摄义", "page": "210", "depth": 7, "children": [], "group": 3}, {"id": "n87", "tag": "戊十", "title": "孤独地狱", "page": "211", "depth": 7, "children": [{"id": "n88", "tag": "己一", "title": "真实宣说孤独地狱之苦", "page": "211", "depth": 8, "children": [], "group": 3}, {"id": "n89", "tag": "己二", "title": "破斥其他谬论", "page": "212", "depth": 8, "children": [], "group": 3}], "group": 3}, {"id": "n90", "tag": "戊十一", "title": "近边地狱", "page": "213", "depth": 7, "children": [{"id": "n91", "tag": "己一", "title": "略说", "page": "213", "depth": 8, "children": [], "group": 3}, {"id": "n92", "tag": "己二", "title": "广说", "page": "213", "depth": 8, "children": [{"id": "n93", "tag": "庚一", "title": "煻煨坑", "page": "214", "depth": 9, "children": [], "group": 3}, {"id": "n94", "tag": "庚二", "title": "尸粪泥", "page": "214", "depth": 9, "children": [], "group": 3}, {"id": "n95", "tag": "庚三", "title": "利刃原", "page": "215", "depth": 9, "children": [], "group": 3}, {"id": "n96", "tag": "庚四", "title": "剑叶林", "page": "215", "depth": 9, "children": [], "group": 3}, {"id": "n97", "tag": "庚五", "title": "铁柱山", "page": "216", "depth": 9, "children": [], "group": 3}, {"id": "n98", "tag": "庚六", "title": "无滩河", "page": "217", "depth": 9, "children": [], "group": 3}], "group": 3}], "group": 3}, {"id": "n99", "tag": "戊十二", "title": "摆脱此等痛苦之教言", "page": "217", "depth": 7, "children": [], "group": 3}], "group": 3}, {"id": "n100", "tag": "丁二", "title": "寒地狱之苦", "page": "218", "depth": 6, "children": [{"id": "n101", "tag": "戊一", "title": "宣说八寒地狱", "page": "218", "depth": 7, "children": [], "group": 3}, {"id": "n102", "tag": "戊二", "title": "宣说彼等寿量", "page": "219", "depth": 7, "children": [], "group": 3}], "group": 3}, {"id": "n103", "tag": "丁三", "title": "摆脱地狱痛苦之教言", "page": "220", "depth": 6, "children": [], "group": 3}], "group": 3}, {"id": "n104", "tag": "丙二", "title": "饿鬼之苦", "page": "220", "depth": 5, "children": [{"id": "n105", "tag": "丁一", "title": "住界饿鬼", "page": "221", "depth": 6, "children": [], "group": 3}, {"id": "n106", "tag": "丁二", "title": "空游饿鬼", "page": "222", "depth": 6, "children": [], "group": 3}, {"id": "n107", "tag": "丁三", "title": "劝勉不贪三有勤修正法", "page": "224", "depth": 6, "children": [], "group": 3}], "group": 3}, {"id": "n108", "tag": "丙三", "title": "旁生之苦", "page": "225", "depth": 5, "children": [{"id": "n109", "tag": "丁一", "title": "痛苦之理", "page": "225", "depth": 6, "children": [], "group": 3}, {"id": "n110", "tag": "丁二", "title": "劝勤修法", "page": "227", "depth": 6, "children": [], "group": 3}], "group": 3}, {"id": "n111", "tag": "丙四", "title": "人类之苦", "page": "228", "depth": 5, "children": [{"id": "n112", "tag": "丁一", "title": "总说受八苦之理", "page": "228", "depth": 6, "children": [], "group": 3}, {"id": "n113", "tag": "丁二", "title": "别说八支分苦", "page": "229", "depth": 6, "children": [{"id": "n114", "tag": "戊一", "title": "生苦", "page": "229", "depth": 7, "children": [], "group": 3}, {"id": "n115", "tag": "戊二", "title": "老苦", "page": "232", "depth": 7, "children": [], "group": 3}, {"id": "n116", "tag": "戊三", "title": "病苦", "page": "233", "depth": 7, "children": [], "group": 3}, {"id": "n117", "tag": "戊四", "title": "死苦", "page": "234", "depth": 7, "children": [], "group": 3}, {"id": "n118", "tag": "戊五", "title": "怨憎会苦", "page": "235", "depth": 7, "children": [], "group": 3}, {"id": "n119", "tag": "戊六", "title": "爱别离苦", "page": "236", "depth": 7, "children": [], "group": 3}, {"id": "n120", "tag": "戊七", "title": "求不得苦", "page": "236", "depth": 7, "children": [], "group": 3}, {"id": "n121", "tag": "戊八", "title": "近取蕴苦", "page": "236", "depth": 7, "children": [], "group": 3}], "group": 3}, {"id": "n122", "tag": "丁三", "title": "劝诫为摆脱人间痛苦勤修正法", "page": "237", "depth": 6, "children": [], "group": 3}], "group": 3}, {"id": "n123", "tag": "丙五", "title": "非天之苦", "page": "238", "depth": 5, "children": [{"id": "n124", "tag": "丁一", "title": "无乐之理", "page": "238", "depth": 6, "children": [], "group": 3}, {"id": "n125", "tag": "丁二", "title": "劝勉精进修法", "page": "239", "depth": 6, "children": [], "group": 3}], "group": 3}, {"id": "n126", "tag": "丙六", "title": "天人之苦", "page": "239", "depth": 5, "children": [{"id": "n127", "tag": "丁一", "title": "死堕之苦", "page": "239", "depth": 6, "children": [], "group": 3}, {"id": "n128", "tag": "丁二", "title": "投生之苦", "page": "240", "depth": 6, "children": [], "group": 3}, {"id": "n129", "tag": "丁三", "title": "有漏乐苦", "page": "241", "depth": 6, "children": [], "group": 3}, {"id": "n130", "tag": "丁四", "title": "当修解脱法之摄义", "page": "242", "depth": 6, "children": [{"id": "n131", "tag": "戊一", "title": "若不修法不得解脱之理", "page": "242", "depth": 7, "children": [], "group": 3}, {"id": "n132", "tag": "戊二", "title": "从前未被调化故若不精勤不得解脱之理", "page": "243", "depth": 7, "children": [], "group": 3}, {"id": "n133", "tag": "戊三", "title": "大悲不度无缘恶业者之教言", "page": "244", "depth": 7, "children": [], "group": 3}, {"id": "n134", "tag": "戊四", "title": "虽说痛苦亦不生厌之理", "page": "245", "depth": 7, "children": [], "group": 3}], "group": 3}], "group": 3}], "group": 3}], "group": 3}, {"id": "n135", "tag": "甲三", "title": "思维轮回痛苦之理", "page": "246", "depth": 3, "children": [], "group": 3}, {"id": "n136", "tag": "甲四", "title": "回向本品善根", "page": "246", "depth": 3, "children": [], "group": 3}], "group": 3}, {"id": "n137", "tag": "第四品", "title": "业因果品分四", "page": "", "depth": 2, "children": [{"id": "n138", "tag": "甲一", "title": "略说本体", "page": "248", "depth": 3, "children": [], "group": 4}, {"id": "n139", "tag": "甲二", "title": "广说自性", "page": "249", "depth": 3, "children": [{"id": "n140", "tag": "乙一", "title": "修世间之法", "page": "249", "depth": 4, "children": [{"id": "n141", "tag": "丙一", "title": "略说", "page": "249", "depth": 5, "children": [], "group": 4}, {"id": "n142", "tag": "丙二", "title": "广说", "page": "250", "depth": 5, "children": [{"id": "n143", "tag": "丁一", "title": "所依", "page": "250", "depth": 6, "children": [{"id": "n144", "tag": "戊一", "title": "宣说阿赖耶与阿赖耶识", "page": "251", "depth": 7, "children": [], "group": 4}, {"id": "n145", "tag": "戊二", "title": "识积业之方式", "page": "260", "depth": 7, "children": [], "group": 4}, {"id": "n146", "tag": "戊三", "title": "宣说识位", "page": "261", "depth": 7, "children": [], "group": 4}, {"id": "n147", "tag": "戊四", "title": "各位之识", "page": "262", "depth": 7, "children": [], "group": 4}, {"id": "n148", "tag": "戊五", "title": "宣说三界以何者为主", "page": "263", "depth": 7, "children": [], "group": 4}, {"id": "n149", "tag": "戊六", "title": "融入方式", "page": "264", "depth": 7, "children": [], "group": 4}, {"id": "n150", "tag": "戊七", "title": "各自分类", "page": "266", "depth": 7, "children": [], "group": 4}, {"id": "n151", "tag": "戊八", "title": "无色界心依四名蕴之理", "page": "266", "depth": 7, "children": [], "group": 4}, {"id": "n152", "tag": "戊九", "title": "认识四禅无色界之心", "page": "267", "depth": 7, "children": [], "group": 4}, {"id": "n153", "tag": "戊十", "title": "欲界识一异之理", "page": "268", "depth": 7, "children": [{"id": "n154", "tag": "己一", "title": "修习欲心而成解脱因之理", "page": "268", "depth": 8, "children": [], "group": 4}, {"id": "n155", "tag": "己二", "title": "宣说白日以何识为主", "page": "268", "depth": 8, "children": [], "group": 4}, {"id": "n156", "tag": "己三", "title": "彼等一异之理", "page": "269", "depth": 8, "children": [], "group": 4}], "group": 4}], "group": 4}, {"id": "n157", "tag": "丁二", "title": "能依", "page": "273", "depth": 6, "children": [{"id": "n158", "tag": "戊一", "title": "宣说根本无明", "page": "273", "depth": 7, "children": [], "group": 4}, {"id": "n159", "tag": "戊二", "title": "宣说不善业", "page": "273", "depth": 7, "children": [{"id": "n160", "tag": "己一", "title": "宣说分基", "page": "274", "depth": 8, "children": [], "group": 4}, {"id": "n161", "tag": "己二", "title": "宣说分类", "page": "274", "depth": 8, "children": [{"id": "n162", "tag": "庚一", "title": "身业", "page": "274", "depth": 9, "children": [], "group": 4}, {"id": "n163", "tag": "庚二", "title": "语业", "page": "276", "depth": 9, "children": [], "group": 4}, {"id": "n164", "tag": "庚三", "title": "意业", "page": "277", "depth": 9, "children": [], "group": 4}], "group": 4}], "group": 4}], "group": 4}, {"id": "n165", "tag": "丁三", "title": "果报", "page": "278", "depth": 6, "children": [{"id": "n166", "tag": "戊一", "title": "略说自性", "page": "279", "depth": 7, "children": [], "group": 4}, {"id": "n167", "tag": "戊二", "title": "各自分类", "page": "279", "depth": 7, "children": [{"id": "n168", "tag": "己一", "title": "异熟果", "page": "279", "depth": 8, "children": [], "group": 4}, {"id": "n169", "tag": "己二", "title": "等流果", "page": "280", "depth": 8, "children": [{"id": "n170", "tag": "庚一", "title": "同行等流果", "page": "280", "depth": 9, "children": [], "group": 4}, {"id": "n171", "tag": "庚二", "title": "感受等流果", "page": "280", "depth": 9, "children": [], "group": 4}], "group": 4}, {"id": "n172", "tag": "己三", "title": "增上果", "page": "281", "depth": 8, "children": [], "group": 4}, {"id": "n173", "tag": "己四", "title": "士用果", "page": "283", "depth": 8, "children": [], "group": 4}], "group": 4}, {"id": "n174", "tag": "戊三", "title": "彼等摄义", "page": "283", "depth": 7, "children": [], "group": 4}], "group": 4}], "group": 4}, {"id": "n175", "tag": "丙三", "title": "断除之理", "page": "284", "depth": 5, "children": [{"id": "n176", "tag": "丁一", "title": "善趣之因", "page": "284", "depth": 6, "children": [], "group": 4}, {"id": "n177", "tag": "丁二", "title": "十善之果", "page": "284", "depth": 6, "children": [], "group": 4}, {"id": "n178", "tag": "丁三", "title": "取舍之教言", "page": "285", "depth": 6, "children": [], "group": 4}], "group": 4}], "group": 4}, {"id": "n179", "tag": "乙二", "title": "修寂灭之法", "page": "287", "depth": 4, "children": [{"id": "n180", "tag": "丙一", "title": "总说随解脱分善业", "page": "287", "depth": 5, "children": [], "group": 4}, {"id": "n181", "tag": "丙二", "title": "认识随解脱分善业之自性", "page": "289", "depth": 5, "children": [], "group": 4}, {"id": "n182", "tag": "丙三", "title": "作解脱因之理", "page": "291", "depth": 5, "children": [], "group": 4}, {"id": "n183", "tag": "丙四", "title": "觉醒佛性得解脱之理", "page": "321", "depth": 5, "children": [], "group": 4}, {"id": "n184", "tag": "丙五", "title": "别说同分善业", "page": "323", "depth": 5, "children": [{"id": "n185", "tag": "丁一", "title": "圆满二资双运之理", "page": "323", "depth": 6, "children": [], "group": 4}, {"id": "n186", "tag": "丁二", "title": "不住有寂之理", "page": "324", "depth": 6, "children": [], "group": 4}, {"id": "n187", "tag": "丁三", "title": "宣说果", "page": "325", "depth": 6, "children": [{"id": "n188", "tag": "戊一", "title": "略说", "page": "325", "depth": 7, "children": [], "group": 4}, {"id": "n189", "tag": "戊二", "title": "广说", "page": "325", "depth": 7, "children": [{"id": "n190", "tag": "己一", "title": "异熟果", "page": "325", "depth": 8, "children": [], "group": 4}, {"id": "n191", "tag": "己二", "title": "等流果", "page": "326", "depth": 8, "children": [], "group": 4}, {"id": "n192", "tag": "己三", "title": "增上果", "page": "326", "depth": 8, "children": [], "group": 4}, {"id": "n193", "tag": "己四", "title": "士用果", "page": "327", "depth": 8, "children": [], "group": 4}, {"id": "n194", "tag": "己五", "title": "六度之果", "page": "328", "depth": 8, "children": [], "group": 4}, {"id": "n195", "tag": "己六", "title": "四无量之果", "page": "329", "depth": 8, "children": [], "group": 4}, {"id": "n196", "tag": "己七", "title": "二谛之果", "page": "331", "depth": 8, "children": [], "group": 4}, {"id": "n197", "tag": "己八", "title": "善恶分别之果", "page": "332", "depth": 8, "children": [], "group": 4}, {"id": "n198", "tag": "己九", "title": "甚深缘起之果", "page": "333", "depth": 8, "children": [], "group": 4}], "group": 4}], "group": 4}], "group": 4}, {"id": "n199", "tag": "丙六", "title": "破他宗之邪分别", "page": "334", "depth": 5, "children": [{"id": "n200", "tag": "丁一", "title": "破谤因果", "page": "334", "depth": 6, "children": [], "group": 4}, {"id": "n201", "tag": "丁二", "title": "破斥空见：", "page": "335", "depth": 6, "children": [], "group": 4}, {"id": "n202", "tag": "丁三", "title": "破有顶具识", "page": "336", "depth": 6, "children": [], "group": 4}, {"id": "n203", "tag": "丁四", "title": "宣说真实业果", "page": "337", "depth": 6, "children": [], "group": 4}], "group": 4}], "group": 4}], "group": 4}, {"id": "n204", "tag": "甲三", "title": "结尾", "page": "338", "depth": 3, "children": [], "group": 4}, {"id": "n205", "tag": "甲四", "title": "回向本品善根", "page": "340", "depth": 3, "children": [], "group": 4}], "group": 4}, {"id": "n206", "tag": "第五品", "title": "依止善知识品分六", "page": "", "depth": 2, "children": [{"id": "n207", "tag": "甲一", "title": "善知识为无误引导者", "page": "342", "depth": 3, "children": [], "group": 5}, {"id": "n208", "tag": "甲二", "title": "善知识为一切决定胜之源泉", "page": "343", "depth": 3, "children": [], "group": 5}, {"id": "n209", "tag": "甲三", "title": "依止善知识弃离恶知识之教言", "page": "343", "depth": 3, "children": [{"id": "n210", "tag": "乙一", "title": "略说", "page": "344", "depth": 4, "children": [], "group": 5}, {"id": "n211", "tag": "乙二", "title": "广说", "page": "344", "depth": 4, "children": [{"id": "n212", "tag": "丙一", "title": "上师之法相", "page": "344", "depth": 5, "children": [{"id": "n213", "tag": "丁一", "title": "善知识之总法相", "page": "345", "depth": 6, "children": [], "group": 5}, {"id": "n214", "tag": "丁二", "title": "善知识之功德", "page": "345", "depth": 6, "children": [], "group": 5}, {"id": "n215", "tag": "丁三", "title": "殊胜法相", "page": "346", "depth": 6, "children": [], "group": 5}, {"id": "n216", "tag": "丁四", "title": "以比喻赞颂", "page": "347", "depth": 6, "children": [], "group": 5}, {"id": "n217", "tag": "丁五", "title": "相合意义而赞颂", "page": "349", "depth": 6, "children": [], "group": 5}, {"id": "n218", "tag": "丁六", "title": "摄义", "page": "349", "depth": 6, "children": [], "group": 5}, {"id": "n219", "tag": "丁七", "title": "视上师胜过佛陀", "page": "351", "depth": 6, "children": [], "group": 5}, {"id": "n220", "tag": "丁八", "title": "依师之功德", "page": "352", "depth": 6, "children": [], "group": 5}], "group": 5}, {"id": "n221", "tag": "丙二", "title": "依师之方式", "page": "354", "depth": 5, "children": [{"id": "n222", "tag": "丁一", "title": "依师方式之比喻", "page": "354", "depth": 6, "children": [], "group": 5}, {"id": "n223", "tag": "丁二", "title": "如同患者依医师", "page": "355", "depth": 6, "children": [], "group": 5}], "group": 5}, {"id": "n224", "tag": "丙三", "title": "弟子之法相", "page": "356", "depth": 5, "children": [{"id": "n225", "tag": "丁一", "title": "应舍弟子之法相", "page": "356", "depth": 6, "children": [{"id": "n226", "tag": "戊一", "title": "劣法器弟子之法相", "page": "356", "depth": 7, "children": [], "group": 5}, {"id": "n227", "tag": "戊二", "title": "未观察之过失", "page": "358", "depth": 7, "children": [], "group": 5}], "group": 5}, {"id": "n228", "tag": "丁二", "title": "应摄弟子之法相", "page": "359", "depth": 6, "children": [{"id": "n229", "tag": "戊一", "title": "贤善弟子之法相", "page": "359", "depth": 7, "children": [], "group": 5}, {"id": "n230", "tag": "戊二", "title": "思师功德忏前戒后", "page": "360", "depth": 7, "children": [], "group": 5}, {"id": "n231", "tag": "戊三", "title": "勿令师不喜所作当请示", "page": "361", "depth": 7, "children": [], "group": 5}, {"id": "n232", "tag": "戊四", "title": "于师前断除身之恶行", "page": "362", "depth": 7, "children": [], "group": 5}, {"id": "n233", "tag": "戊五", "title": "断除一切语之过患", "page": "362", "depth": 7, "children": [], "group": 5}, {"id": "n234", "tag": "戊六", "title": "断除意之邪分别念", "page": "363", "depth": 7, "children": [], "group": 5}, {"id": "n235", "tag": "戊七", "title": "观察己过恒敬上师", "page": "363", "depth": 7, "children": [], "group": 5}, {"id": "n236", "tag": "戊八", "title": "持一切恭敬行为", "page": "366", "depth": 7, "children": [], "group": 5}, {"id": "n237", "tag": "戊九", "title": "修持正知正念不放逸", "page": "366", "depth": 7, "children": [], "group": 5}, {"id": "n238", "tag": "戊十", "title": "以三喜恭敬承侍上师", "page": "369", "depth": 7, "children": [], "group": 5}, {"id": "n239", "tag": "戊十一", "title": "以方便遣除他人之诽谤", "page": "370", "depth": 7, "children": [], "group": 5}, {"id": "n240", "tag": "戊十二", "title": "如是而行之功德", "page": "370", "depth": 7, "children": [], "group": 5}], "group": 5}], "group": 5}], "group": 5}], "group": 5}, {"id": "n241", "tag": "甲四", "title": "远离恶友等", "page": "371", "depth": 3, "children": [{"id": "n242", "tag": "乙一", "title": "弃离恶知识之教言", "page": "371", "depth": 4, "children": [], "group": 5}, {"id": "n243", "tag": "乙二", "title": "弃离造罪之亲友", "page": "373", "depth": 4, "children": [], "group": 5}, {"id": "n244", "tag": "乙三", "title": "弃离恶知识恶友之利益", "page": "374", "depth": 4, "children": [], "group": 5}, {"id": "n245", "tag": "乙四", "title": "彼等之摄义", "page": "374", "depth": 4, "children": [], "group": 5}, {"id": "n246", "tag": "乙五", "title": "依止善知识善友之教言", "page": "375", "depth": 4, "children": [], "group": 5}, {"id": "n247", "tag": "乙六", "title": "如理依止之功德", "page": "375", "depth": 4, "children": [], "group": 5}], "group": 5}, {"id": "n248", "tag": "甲五", "title": "了知取舍后求悉地之理", "page": "376", "depth": 3, "children": [{"id": "n249", "tag": "乙一", "title": "修法", "page": "376", "depth": 4, "children": [], "group": 5}, {"id": "n250", "tag": "乙二", "title": "念诵法", "page": "378", "depth": 4, "children": [], "group": 5}, {"id": "n251", "tag": "乙三", "title": "修事业", "page": "379", "depth": 4, "children": [{"id": "n252", "tag": "丙一", "title": "息增怀诛业", "page": "379", "depth": 5, "children": [], "group": 5}, {"id": "n253", "tag": "丙二", "title": "结行", "page": "380", "depth": 5, "children": [], "group": 5}, {"id": "n254", "tag": "丙三", "title": "验相", "page": "381", "depth": 5, "children": [], "group": 5}], "group": 5}, {"id": "n255", "tag": "乙四", "title": "分别之次第", "page": "381", "depth": 4, "children": [{"id": "n256", "tag": "丙一", "title": "观想对境", "page": "381", "depth": 5, "children": [], "group": 5}, {"id": "n257", "tag": "丙二", "title": "净增甘露", "page": "382", "depth": 5, "children": [], "group": 5}, {"id": "n258", "tag": "丙三", "title": "布施宾客", "page": "383", "depth": 5, "children": [], "group": 5}, {"id": "n259", "tag": "丙四", "title": "作回向", "page": "384", "depth": 5, "children": [], "group": 5}, {"id": "n260", "tag": "丙五", "title": "宣说功德", "page": "384", "depth": 5, "children": [], "group": 5}, {"id": "n261", "tag": "丙六", "title": "修持之理", "page": "385", "depth": 5, "children": [], "group": 5}], "group": 5}, {"id": "n262", "tag": "乙五", "title": "功德", "page": "385", "depth": 4, "children": [{"id": "n263", "tag": "丙一", "title": "上师为一切功德之本故当依师", "page": "385", "depth": 5, "children": [], "group": 5}, {"id": "n264", "tag": "丙二", "title": "追循前辈依师之教言", "page": "388", "depth": 5, "children": [], "group": 5}], "group": 5}], "group": 5}, {"id": "n265", "tag": "甲六", "title": "回向本品善根", "page": "388", "depth": 3, "children": [], "group": 5}], "group": 5}, {"id": "n266", "tag": "第六品", "title": "一切大乘道之前行或基础皈依品分三", "page": "", "depth": 2, "children": [{"id": "n267", "tag": "甲一", "title": "宣说入大乘道之方法", "page": "391", "depth": 3, "children": [], "group": 6}, {"id": "n268", "tag": "甲二", "title": "别说真实皈依", "page": "392", "depth": 3, "children": [{"id": "n269", "tag": "乙一", "title": "因皈依", "page": "392", "depth": 4, "children": [{"id": "n270", "tag": "丙一", "title": "皈依之人", "page": "392", "depth": 5, "children": [], "group": 6}, {"id": "n271", "tag": "丙二", "title": "皈依时间", "page": "395", "depth": 5, "children": [], "group": 6}, {"id": "n272", "tag": "丙三", "title": "皈依对境", "page": "396", "depth": 5, "children": [{"id": "n273", "tag": "丁一", "title": "总说共不共皈依境", "page": "396", "depth": 6, "children": [], "group": 6}, {"id": "n274", "tag": "丁二", "title": "别说因皈依境", "page": "405", "depth": 6, "children": [{"id": "n275", "tag": "戊一", "title": "总说三宝", "page": "405", "depth": 7, "children": [], "group": 6}, {"id": "n276", "tag": "戊二", "title": "别说法宝", "page": "405", "depth": 7, "children": [{"id": "n277", "tag": "己一", "title": "教法", "page": "405", "depth": 8, "children": [{"id": "n278", "tag": "庚一", "title": "因法", "page": "406", "depth": 9, "children": [], "group": 6}, {"id": "n279", "tag": "庚二", "title": "果法", "page": "406", "depth": 9, "children": [], "group": 6}], "group": 6}, {"id": "n280", "tag": "己二", "title": "证法", "page": "407", "depth": 8, "children": [{"id": "n281", "tag": "庚一", "title": "总说生圆次第", "page": "407", "depth": 9, "children": [], "group": 6}, {"id": "n282", "tag": "庚二", "title": "宣说十地", "page": "407", "depth": 9, "children": [], "group": 6}, {"id": "n283", "tag": "庚三", "title": "别说内外分类", "page": "416", "depth": 9, "children": [], "group": 6}, {"id": "n284", "tag": "庚四", "title": "宣说五道", "page": "421", "depth": 9, "children": [], "group": 6}], "group": 6}], "group": 6}, {"id": "n285", "tag": "戊三", "title": "别说僧宝", "page": "422", "depth": 7, "children": [], "group": 6}], "group": 6}], "group": 6}, {"id": "n286", "tag": "丙四", "title": "真实皈依", "page": "425", "depth": 5, "children": [{"id": "n287", "tag": "丁一", "title": "皈依境", "page": "425", "depth": 6, "children": [], "group": 6}, {"id": "n288", "tag": "丁二", "title": "皈依方法", "page": "426", "depth": 6, "children": [], "group": 6}, {"id": "n289", "tag": "丁三", "title": "放摄光芒", "page": "426", "depth": 6, "children": [], "group": 6}], "group": 6}], "group": 6}, {"id": "n290", "tag": "乙二", "title": "果皈依", "page": "427", "depth": 4, "children": [{"id": "n291", "tag": "丙一", "title": "宣说皈依境", "page": "427", "depth": 5, "children": [], "group": 6}, {"id": "n292", "tag": "丙二", "title": "真实皈依法", "page": "428", "depth": 5, "children": [], "group": 6}, {"id": "n293", "tag": "丙三", "title": "宣说后得", "page": "429", "depth": 5, "children": [], "group": 6}, {"id": "n294", "tag": "丙四", "title": "皈依学处", "page": "429", "depth": 5, "children": [{"id": "n295", "tag": "丁一", "title": "因皈依学处", "page": "430", "depth": 6, "children": [{"id": "n296", "tag": "戊一", "title": "不舍三宝", "page": "430", "depth": 7, "children": [], "group": 6}, {"id": "n297", "tag": "戊二", "title": "不欺应供", "page": "430", "depth": 7, "children": [], "group": 6}, {"id": "n298", "tag": "戊三", "title": "皈依三宝之戒", "page": "431", "depth": 7, "children": [], "group": 6}, {"id": "n299", "tag": "戊四", "title": "以信供养", "page": "431", "depth": 7, "children": [], "group": 6}], "group": 6}, {"id": "n300", "tag": "丁二", "title": "果皈依学处", "page": "432", "depth": 6, "children": [{"id": "n301", "tag": "戊一", "title": "真实学处", "page": "432", "depth": 7, "children": [], "group": 6}, {"id": "n302", "tag": "戊二", "title": "失毁之因", "page": "433", "depth": 7, "children": [], "group": 6}], "group": 6}], "group": 6}], "group": 6}, {"id": "n303", "tag": "乙三", "title": "皈依之利益", "page": "434", "depth": 4, "children": [{"id": "n304", "tag": "丙一", "title": "救护诸世之利益", "page": "434", "depth": 5, "children": [], "group": 6}, {"id": "n305", "tag": "丙二", "title": "圆满二资之利益", "page": "435", "depth": 5, "children": [], "group": 6}, {"id": "n306", "tag": "丙三", "title": "无量功德之利益", "page": "435", "depth": 5, "children": [], "group": 6}, {"id": "n307", "tag": "丙四", "title": "蒙受善法天尊护佑之利益", "page": "436", "depth": 5, "children": [], "group": 6}, {"id": "n308", "tag": "丙五", "title": "具有无量之利益", "page": "436", "depth": 5, "children": [], "group": 6}, {"id": "n309", "tag": "丙六", "title": "诸德所依之利益", "page": "437", "depth": 5, "children": [], "group": 6}, {"id": "n310", "tag": "丙七", "title": "遣除有寂衰败之利益", "page": "438", "depth": 5, "children": [], "group": 6}], "group": 6}], "group": 6}, {"id": "n311", "tag": "甲三", "title": "回向本品善根", "page": "440", "depth": 3, "children": [], "group": 6}], "group": 6}, {"id": "n312", "tag": "第七品", "title": "四无量心品分十", "page": "", "depth": 2, "children": [{"id": "n313", "tag": "甲一", "title": "宣说承接文与修四梵住", "page": "442", "depth": 3, "children": [], "group": 7}, {"id": "n314", "tag": "甲二", "title": "宣说差别", "page": "443", "depth": 3, "children": [], "group": 7}, {"id": "n315", "tag": "甲三", "title": "宣说所缘境之差别", "page": "444", "depth": 3, "children": [], "group": 7}, {"id": "n316", "tag": "甲四", "title": "不清净所缘境之过患", "page": "444", "depth": 3, "children": [{"id": "n317", "tag": "乙一", "title": "宣说不净所缘境之过患", "page": "444", "depth": 4, "children": [], "group": 7}, {"id": "n318", "tag": "乙二", "title": "教诲修学解脱之四无量心", "page": "445", "depth": 4, "children": [], "group": 7}], "group": 7}, {"id": "n319", "tag": "甲五", "title": "宣说真实所缘境", "page": "445", "depth": 3, "children": [], "group": 7}, {"id": "n320", "tag": "甲六", "title": "宣说意相", "page": "446", "depth": 3, "children": [], "group": 7}, {"id": "n321", "tag": "甲七", "title": "宣说修持方法", "page": "449", "depth": 3, "children": [{"id": "n322", "tag": "乙一", "title": "修舍无量心", "page": "449", "depth": 4, "children": [{"id": "n323", "tag": "丙一", "title": "修舍无量心之必要", "page": "449", "depth": 5, "children": [], "group": 7}, {"id": "n324", "tag": "丙二", "title": "修舍无量心之所缘境", "page": "450", "depth": 5, "children": [], "group": 7}, {"id": "n325", "tag": "丙三", "title": "忆念众生之恩德", "page": "451", "depth": 5, "children": [], "group": 7}, {"id": "n326", "tag": "丙四", "title": "以对境不定而修舍无量心", "page": "451", "depth": 5, "children": [], "group": 7}, {"id": "n327", "tag": "丙五", "title": "以等性修舍无量心", "page": "452", "depth": 5, "children": [], "group": 7}, {"id": "n328", "tag": "丙六", "title": "为利众生修舍无量心", "page": "452", "depth": 5, "children": [], "group": 7}, {"id": "n329", "tag": "丙七", "title": "离得同时修舍无量心", "page": "453", "depth": 5, "children": [], "group": 7}, {"id": "n330", "tag": "丙八", "title": "舍无量心之真实对境", "page": "453", "depth": 5, "children": [], "group": 7}, {"id": "n331", "tag": "丙九", "title": "舍心对境逐渐增加", "page": "454", "depth": 5, "children": [], "group": 7}, {"id": "n332", "tag": "丙十", "title": "舍无量心之修量", "page": "454", "depth": 5, "children": [], "group": 7}, {"id": "n333", "tag": "丙十一", "title": "修舍无量心之后得", "page": "455", "depth": 5, "children": [], "group": 7}, {"id": "n334", "tag": "丙十二", "title": "修舍无量心之利益", "page": "456", "depth": 5, "children": [], "group": 7}, {"id": "n335", "tag": "丙十三", "title": "修舍无量心之果", "page": "457", "depth": 5, "children": [], "group": 7}], "group": 7}, {"id": "n336", "tag": "乙二", "title": "修慈无量心", "page": "457", "depth": 4, "children": [{"id": "n337", "tag": "丙一", "title": "增上慈心", "page": "457", "depth": 5, "children": [], "group": 7}, {"id": "n338", "tag": "丙二", "title": "慈心之所缘境", "page": "458", "depth": 5, "children": [], "group": 7}, {"id": "n339", "tag": "丙三", "title": "慈心之证相", "page": "458", "depth": 5, "children": [], "group": 7}, {"id": "n340", "tag": "丙四", "title": "无缘之慈心", "page": "459", "depth": 5, "children": [], "group": 7}, {"id": "n341", "tag": "丙五", "title": "修慈心之果", "page": "460", "depth": 5, "children": [], "group": 7}], "group": 7}, {"id": "n342", "tag": "乙三", "title": "修悲无量心", "page": "461", "depth": 4, "children": [{"id": "n343", "tag": "丙一", "title": "思维众生痛苦", "page": "461", "depth": 5, "children": [], "group": 7}, {"id": "n344", "tag": "丙二", "title": "宣说悲无量心之修法", "page": "462", "depth": 5, "children": [], "group": 7}, {"id": "n345", "tag": "丙三", "title": "真实宣说悲无量心", "page": "462", "depth": 5, "children": [], "group": 7}, {"id": "n346", "tag": "丙四", "title": "修悲无量心之原因", "page": "463", "depth": 5, "children": [], "group": 7}, {"id": "n347", "tag": "丙五", "title": "修悲无量心之证相", "page": "463", "depth": 5, "children": [], "group": 7}, {"id": "n348", "tag": "丙六", "title": "修悲无量心之入定与出定", "page": "464", "depth": 5, "children": [], "group": 7}, {"id": "n349", "tag": "丙七", "title": "修悲无量心之果", "page": "465", "depth": 5, "children": [], "group": 7}], "group": 7}, {"id": "n350", "tag": "乙四", "title": "修喜无量心", "page": "466", "depth": 4, "children": [{"id": "n351", "tag": "丙一", "title": "修喜无量心之必要", "page": "466", "depth": 5, "children": [], "group": 7}, {"id": "n352", "tag": "丙二", "title": "修喜无量心之所缘境", "page": "466", "depth": 5, "children": [], "group": 7}, {"id": "n353", "tag": "丙三", "title": "修喜无量心之证相", "page": "467", "depth": 5, "children": [], "group": 7}, {"id": "n354", "tag": "丙四", "title": "宣说喜无量心之本体", "page": "467", "depth": 5, "children": [], "group": 7}, {"id": "n355", "tag": "丙五", "title": "修喜无量心之功德", "page": "468", "depth": 5, "children": [], "group": 7}, {"id": "n356", "tag": "丙六", "title": "修喜无量心之果", "page": "468", "depth": 5, "children": [], "group": 7}], "group": 7}], "group": 7}, {"id": "n357", "tag": "甲八", "title": "宣说其他修法", "page": "469", "depth": 3, "children": [{"id": "n358", "tag": "乙一", "title": "反复观修", "page": "469", "depth": 4, "children": [], "group": 7}, {"id": "n359", "tag": "乙二", "title": "以悲心遣慈心之障", "page": "469", "depth": 4, "children": [], "group": 7}, {"id": "n360", "tag": "乙三", "title": "以喜心遣悲心之障", "page": "470", "depth": 4, "children": [], "group": 7}, {"id": "n361", "tag": "乙四", "title": "以舍心遣喜心之障", "page": "470", "depth": 4, "children": [], "group": 7}, {"id": "n362", "tag": "乙五", "title": "以慈心遣舍心之障", "page": "470", "depth": 4, "children": [], "group": 7}, {"id": "n363", "tag": "乙六", "title": "轮番修法", "page": "471", "depth": 4, "children": [], "group": 7}, {"id": "n364", "tag": "乙七", "title": "如是修四无量心之功德", "page": "471", "depth": 4, "children": [], "group": 7}], "group": 7}, {"id": "n365", "tag": "甲九", "title": "宣说修行之果", "page": "472", "depth": 3, "children": [{"id": "n366", "tag": "乙一", "title": "成就增上生决定胜之理", "page": "472", "depth": 4, "children": [], "group": 7}, {"id": "n367", "tag": "乙二", "title": "等流果之利益", "page": "473", "depth": 4, "children": [], "group": 7}, {"id": "n368", "tag": "乙三", "title": "增上果之利益", "page": "474", "depth": 4, "children": [], "group": 7}, {"id": "n369", "tag": "乙四", "title": "士用果之利益", "page": "474", "depth": 4, "children": [], "group": 7}, {"id": "n370", "tag": "乙五", "title": "修慈心之利益", "page": "475", "depth": 4, "children": [], "group": 7}, {"id": "n371", "tag": "乙六", "title": "修悲心之利益", "page": "475", "depth": 4, "children": [], "group": 7}, {"id": "n372", "tag": "乙七", "title": "修喜心之利益", "page": "475", "depth": 4, "children": [], "group": 7}, {"id": "n373", "tag": "乙八", "title": "修舍心之利益", "page": "476", "depth": 4, "children": [], "group": 7}, {"id": "n374", "tag": "乙九", "title": "赞颂功德", "page": "479", "depth": 4, "children": [], "group": 7}, {"id": "n375", "tag": "乙十", "title": "四无量心为诸佛之遗迹", "page": "479", "depth": 4, "children": [], "group": 7}, {"id": "n376", "tag": "乙十一", "title": "宣说二获得之理", "page": "480", "depth": 4, "children": [], "group": 7}, {"id": "n377", "tag": "乙十二", "title": "如是修持之摄义", "page": "481", "depth": 4, "children": [], "group": 7}], "group": 7}, {"id": "n378", "tag": "甲十", "title": "回向本品善根", "page": "481", "depth": 3, "children": [], "group": 7}], "group": 7}, {"id": "n379", "tag": "第八品", "title": "趋入佛子如海行之发殊胜菩提心品分三", "page": "", "depth": 2, "children": [{"id": "n380", "tag": "甲一", "title": "修持诸法根本之二菩提心", "page": "483", "depth": 3, "children": [], "group": 8}, {"id": "n381", "tag": "甲二", "title": "广说真实发心之理", "page": "484", "depth": 3, "children": [{"id": "n382", "tag": "乙一", "title": "宣说菩提心利益", "page": "484", "depth": 4, "children": [{"id": "n383", "tag": "丙一", "title": "从三有引向寂灭", "page": "484", "depth": 5, "children": [], "group": 8}, {"id": "n384", "tag": "丙二", "title": "成为世间之福田", "page": "486", "depth": 5, "children": [], "group": 8}, {"id": "n385", "tag": "丙三", "title": "增上善根", "page": "487", "depth": 5, "children": [], "group": 8}, {"id": "n386", "tag": "丙四", "title": "为诸法之根本", "page": "489", "depth": 5, "children": [], "group": 8}, {"id": "n387", "tag": "丙五", "title": "遣除苦疾获得智慧光明", "page": "490", "depth": 5, "children": [], "group": 8}, {"id": "n388", "tag": "丙六", "title": "功德广大", "page": "491", "depth": 5, "children": [], "group": 8}], "group": 8}, {"id": "n389", "tag": "乙二", "title": "宣说菩提心之本体", "page": "495", "depth": 4, "children": [{"id": "n390", "tag": "丙一", "title": "总说愿行菩提心", "page": "495", "depth": 5, "children": [], "group": 8}, {"id": "n391", "tag": "丙二", "title": "广说各自之自性", "page": "504", "depth": 5, "children": [], "group": 8}, {"id": "n392", "tag": "丙三", "title": "愿菩提心之利益", "page": "504", "depth": 5, "children": [], "group": 8}, {"id": "n393", "tag": "丙四", "title": "相应之比喻", "page": "505", "depth": 5, "children": [], "group": 8}, {"id": "n394", "tag": "丙五", "title": "行菩提心之利益", "page": "506", "depth": 5, "children": [], "group": 8}, {"id": "n395", "tag": "丙六", "title": "圆满资粮之理", "page": "507", "depth": 5, "children": [], "group": 8}, {"id": "n396", "tag": "丙七", "title": "当生欢喜之理", "page": "510", "depth": 5, "children": [], "group": 8}], "group": 8}, {"id": "n397", "tag": "乙三", "title": "发心仪轨", "page": "511", "depth": 4, "children": [{"id": "n398", "tag": "丙一", "title": "前行", "page": "512", "depth": 5, "children": [{"id": "n399", "tag": "丁一", "title": "积顺缘", "page": "512", "depth": 6, "children": [{"id": "n400", "tag": "戊一", "title": "受戒之对境", "page": "512", "depth": 7, "children": [], "group": 8}, {"id": "n401", "tag": "戊二", "title": "清净法器", "page": "513", "depth": 7, "children": [], "group": 8}, {"id": "n402", "tag": "戊三", "title": "布置所依摆放供品", "page": "514", "depth": 7, "children": [], "group": 8}, {"id": "n403", "tag": "戊四", "title": "幻化会供", "page": "514", "depth": 7, "children": [], "group": 8}, {"id": "n404", "tag": "戊五", "title": "如是而行之合理性", "page": "515", "depth": 7, "children": [], "group": 8}, {"id": "n405", "tag": "戊六", "title": "迎请沐浴佩饰", "page": "515", "depth": 7, "children": [], "group": 8}], "group": 8}, {"id": "n406", "tag": "丁二", "title": "七支供", "page": "517", "depth": 6, "children": [{"id": "n407", "tag": "戊一", "title": "真实七支供", "page": "517", "depth": 7, "children": [{"id": "n408", "tag": "己一", "title": "顶礼支", "page": "517", "depth": 8, "children": [{"id": "n409", "tag": "庚一", "title": "顶礼方法", "page": "517", "depth": 9, "children": [], "group": 8}, {"id": "n410", "tag": "庚二", "title": "顶礼功德", "page": "518", "depth": 9, "children": [], "group": 8}], "group": 8}, {"id": "n411", "tag": "己二", "title": "供养支", "page": "518", "depth": 8, "children": [{"id": "n412", "tag": "庚一", "title": "略说", "page": "518", "depth": 9, "children": [], "group": 8}, {"id": "n413", "tag": "庚二", "title": "广说", "page": "518", "depth": 9, "children": [{"id": "n414", "tag": "辛一", "title": "陈设真实供品", "page": "519", "depth": 10, "children": [], "group": 8}, {"id": "n415", "tag": "辛二", "title": "意幻供养", "page": "519", "depth": 10, "children": [{"id": "n416", "tag": "壬一", "title": "供养天物", "page": "519", "depth": 11, "children": [], "group": 8}, {"id": "n417", "tag": "壬二", "title": "五种无主之供品", "page": "520", "depth": 11, "children": [], "group": 8}, {"id": "n418", "tag": "壬三", "title": "有主之供品", "page": "521", "depth": 11, "children": [], "group": 8}, {"id": "n419", "tag": "壬四", "title": "如海等持之供品", "page": "522", "depth": 11, "children": [], "group": 8}, {"id": "n420", "tag": "壬五", "title": "不共之供品", "page": "522", "depth": 11, "children": [], "group": 8}], "group": 8}], "group": 8}], "group": 8}, {"id": "n421", "tag": "己三", "title": "忏悔支", "page": "523", "depth": 8, "children": [], "group": 8}, {"id": "n422", "tag": "己四", "title": "随喜支", "page": "527", "depth": 8, "children": [], "group": 8}, {"id": "n423", "tag": "己五", "title": "请转法轮支", "page": "527", "depth": 8, "children": [], "group": 8}, {"id": "n424", "tag": "己六", "title": "请不涅槃支", "page": "528", "depth": 8, "children": [], "group": 8}, {"id": "n425", "tag": "己七", "title": "回向支", "page": "529", "depth": 8, "children": [{"id": "n426", "tag": "庚一", "title": "善根回向菩提", "page": "529", "depth": 9, "children": [], "group": 8}, {"id": "n427", "tag": "庚二", "title": "回向之本体", "page": "530", "depth": 9, "children": [], "group": 8}], "group": 8}], "group": 8}, {"id": "n428", "tag": "戊二", "title": "净化自相续之理", "page": "532", "depth": 7, "children": [], "group": 8}, {"id": "n429", "tag": "戊三", "title": "以此可积无量福德之理", "page": "533", "depth": 7, "children": [], "group": 8}], "group": 8}], "group": 8}, {"id": "n430", "tag": "丙二", "title": "正行", "page": "533", "depth": 5, "children": [], "group": 8}, {"id": "n431", "tag": "丙三", "title": "后行：略说精进修二菩提心", "page": "535", "depth": 5, "children": [], "group": 8}], "group": 8}, {"id": "n432", "tag": "乙四", "title": "三诵之必要", "page": "535", "depth": 4, "children": [], "group": 8}, {"id": "n433", "tag": "乙五", "title": "当生欢喜心", "page": "536", "depth": 4, "children": [], "group": 8}, {"id": "n434", "tag": "乙六", "title": "学处次第", "page": "538", "depth": 4, "children": [{"id": "n435", "tag": "丙一", "title": "应时之理", "page": "538", "depth": 5, "children": [], "group": 8}, {"id": "n436", "tag": "丙二", "title": "广说自他相换等", "page": "539", "depth": 5, "children": [], "group": 8}, {"id": "n437", "tag": "丙三", "title": "具足正知正念之理", "page": "551", "depth": 5, "children": [], "group": 8}], "group": 8}, {"id": "n438", "tag": "乙七", "title": "明示二十堕罪及同分", "page": "568", "depth": 4, "children": [], "group": 8}, {"id": "n439", "tag": "乙八", "title": "分说护持二菩提心", "page": "571", "depth": 4, "children": [{"id": "n440", "tag": "丙一", "title": "愿菩提心之守法", "page": "571", "depth": 5, "children": [{"id": "n441", "tag": "丁一", "title": "略说", "page": "571", "depth": 6, "children": [], "group": 8}, {"id": "n442", "tag": "丁二", "title": "广说", "page": "572", "depth": 6, "children": [{"id": "n443", "tag": "戊一", "title": "断除四黑法之教言", "page": "572", "depth": 7, "children": [], "group": 8}, {"id": "n444", "tag": "戊二", "title": "行持四白法之教言", "page": "572", "depth": 7, "children": [], "group": 8}], "group": 8}], "group": 8}, {"id": "n445", "tag": "丙二", "title": "行菩提心之守法", "page": "573", "depth": 5, "children": [], "group": 8}], "group": 8}, {"id": "n446", "tag": "乙九", "title": "修者补特伽罗之次第", "page": "584", "depth": 4, "children": [], "group": 8}, {"id": "n447", "tag": "乙十", "title": "修学如来行之方式", "page": "586", "depth": 4, "children": [{"id": "n448", "tag": "丙一", "title": "略说", "page": "586", "depth": 5, "children": [], "group": 8}, {"id": "n449", "tag": "丙二", "title": "广说六度之自性", "page": "589", "depth": 5, "children": [{"id": "n450", "tag": "丁一", "title": "布施度", "page": "590", "depth": 6, "children": [], "group": 8}, {"id": "n451", "tag": "丁二", "title": "持戒度", "page": "591", "depth": 6, "children": [], "group": 8}, {"id": "n452", "tag": "丁三", "title": "安忍度", "page": "599", "depth": 6, "children": [{"id": "n453", "tag": "戊一", "title": "总说分类", "page": "599", "depth": 7, "children": [], "group": 8}, {"id": "n454", "tag": "戊二", "title": "宣说修法", "page": "600", "depth": 7, "children": [], "group": 8}, {"id": "n455", "tag": "戊三", "title": "宣说多种对境归于一心", "page": "601", "depth": 7, "children": [], "group": 8}, {"id": "n456", "tag": "戊四", "title": "宣说以害缘修安忍之方法", "page": "602", "depth": 7, "children": [], "group": 8}, {"id": "n457", "tag": "戊五", "title": "思维嗔恨之缘由自生", "page": "603", "depth": 7, "children": [], "group": 8}, {"id": "n458", "tag": "戊六", "title": "思维是否可改", "page": "607", "depth": 7, "children": [], "group": 8}, {"id": "n459", "tag": "戊七", "title": "宣说嗔恨之自性为空性", "page": "607", "depth": 7, "children": [], "group": 8}], "group": 8}, {"id": "n460", "tag": "丁四", "title": "精进度", "page": "609", "depth": 6, "children": [{"id": "n461", "tag": "戊一", "title": "了知精进之人", "page": "609", "depth": 7, "children": [], "group": 8}, {"id": "n462", "tag": "戊二", "title": "宣说精进之违品", "page": "610", "depth": 7, "children": [], "group": 8}, {"id": "n463", "tag": "戊三", "title": "宣说精进具有无量功德", "page": "610", "depth": 7, "children": [], "group": 8}, {"id": "n464", "tag": "戊四", "title": "了知功德后应当精进之理", "page": "611", "depth": 7, "children": [], "group": 8}], "group": 8}, {"id": "n465", "tag": "丁五", "title": "静虑度", "page": "613", "depth": 6, "children": [{"id": "n466", "tag": "戊一", "title": "宣说成就禅定之因", "page": "613", "depth": 7, "children": [], "group": 8}, {"id": "n467", "tag": "戊二", "title": "宣说静虑之违品", "page": "614", "depth": 7, "children": [], "group": 8}, {"id": "n468", "tag": "戊三", "title": "宣说资具为痛苦之因", "page": "615", "depth": 7, "children": [], "group": 8}, {"id": "n469", "tag": "戊四", "title": "宣说与世人相处之过失", "page": "617", "depth": 7, "children": [], "group": 8}, {"id": "n470", "tag": "戊五", "title": "教诲有生之年依止静处", "page": "619", "depth": 7, "children": [], "group": 8}, {"id": "n471", "tag": "戊六", "title": "赞叹林园静处", "page": "620", "depth": 7, "children": [], "group": 8}, {"id": "n472", "tag": "戊七", "title": "宣说于静处生起无常之理", "page": "622", "depth": 7, "children": [], "group": 8}, {"id": "n473", "tag": "戊八", "title": "于彼处心将堪能之理", "page": "623", "depth": 7, "children": [], "group": 8}, {"id": "n474", "tag": "戊九", "title": "依止园林之功德", "page": "624", "depth": 7, "children": [], "group": 8}, {"id": "n475", "tag": "戊十", "title": "宣说修法、分类、功德", "page": "625", "depth": 7, "children": [], "group": 8}], "group": 8}, {"id": "n476", "tag": "丁六", "title": "智慧", "page": "629", "depth": 6, "children": [{"id": "n477", "tag": "戊一", "title": "宣说二大法藏", "page": "629", "depth": 7, "children": [], "group": 8}, {"id": "n478", "tag": "戊二", "title": "宣说诸法无生", "page": "664", "depth": 7, "children": [], "group": 8}, {"id": "n479", "tag": "戊三", "title": "若具智慧则得解脱", "page": "667", "depth": 7, "children": [], "group": 8}], "group": 8}, {"id": "n480", "tag": "丁七", "title": "宣说六度之摄义", "page": "668", "depth": 6, "children": [], "group": 8}], "group": 8}], "group": 8}], "group": 8}, {"id": "n481", "tag": "甲三", "title": "回向本品善根", "page": "669", "depth": 3, "children": [], "group": 8}], "group": 8}], "group": 0}], "group": 0};
+
+const PALETTE = [
+  { main: "#6D3B2C", light: "#F6ECE8", border: "#C89F92" }, // 0 初义/总纲
+  { main: "#8C2D19", light: "#FBECE8", border: "#D99A8B" }, // 1 暇满难得
+  { main: "#1F4E79", light: "#EAF2FA", border: "#8FB3D4" }, // 2 寿命无常
+  { main: "#6A2C70", light: "#F5ECF7", border: "#C49BC9" }, // 3 轮回痛苦
+  { main: "#2E6B4E", light: "#EAF5EF", border: "#8EC3A8" }, // 4 业因果
+  { main: "#9A6310", light: "#FDF5E6", border: "#DCB674" }, // 5 依止善知识
+  { main: "#1B6B7A", light: "#E8F5F7", border: "#86C1CC" }, // 6 皈依
+  { main: "#A63A50", light: "#FCECEF", border: "#DF9AA8" }, // 7 四无量心
+  { main: "#3A4F9A", light: "#ECEFF9", border: "#99A8DC" }, // 8 发菩提心
+];
+
+// Flatten & index parents
+const nodeMap = new Map();
+function indexTree(node, parent = null) {
+  node._parent = parent;
+  node._collapsed = node.depth >= 3; // Default expand to 甲级 (depth 0,1,2 expanded; depth 3 collapsed)
+  nodeMap.set(node.id, node);
+  let desc = 0;
+  for (const ch of node.children) {
+    desc += 1 + indexTree(ch, node);
+  }
+  node._descCount = desc;
+  return desc;
+}
+indexTree(DATA);
+
+// State
+let currentView = "map"; // "map" | "outline"
+let selectedId = DATA.id;
+let matchedIds = [];
+let matchIndex = -1;
+let activeChapterId = "ALL";
+let transform = { x: 40, y: 40, k: 1 };
+
+// DOM refs
+const svg = document.getElementById("mindmap-svg");
+const viewport = document.getElementById("viewport");
+const zLabel = document.getElementById("z-label");
+const breadcrumb = document.getElementById("breadcrumb");
+const searchInput = document.getElementById("search-input");
+const searchCount = document.getElementById("search-count");
+const outlineView = document.getElementById("outline-view");
+const outlineRoot = document.getElementById("outline-root");
+const zoomControls = document.getElementById("zoom-controls");
+
+// Text width estimation for crisp Chinese typography
+const measureCanvas = document.createElement("canvas");
+const measureCtx = measureCanvas.getContext("2d");
+function measureTextPx(text, font) {
+  measureCtx.font = font;
+  return measureCtx.measureText(text).width;
+}
+
+function getNodeSize(node) {
+  const isRoot = node.depth === 0;
+  const isPin = node.depth === 2;
+  const tagText = isRoot ? "" : node.tag;
+  const tagW = tagText ? measureTextPx(tagText, "700 11px sans-serif") + 14 : 0;
+  const titleFont = isRoot ? "700 15px serif" : (isPin ? "700 14px serif" : "500 13px sans-serif");
+  const titleW = measureTextPx(node.title, titleFont);
+  const pageW = node.page ? measureTextPx("P" + node.page, "10.5px sans-serif") + 10 : 0;
+  const w = Math.max(96, Math.ceil(tagW + titleW + pageW + 28));
+  const h = isRoot ? 40 : (isPin ? 34 : 30);
+  return { w, h, tagW };
+}
+
+// Compute horizontal tidy tree layout
+const H_GAP = 46;
+const V_GAP = 10;
+
+function layoutTree(rootNode) {
+  const laid = [];
+  function measureSubtree(node, x) {
+    const sz = getNodeSize(node);
+    node._w = sz.w;
+    node._h = sz.h;
+    node._tagW = sz.tagW;
+    node._x = x;
+    if (!node.children.length || node._collapsed) {
+      node._subH = sz.h;
+      return sz.h;
+    }
+    let totalH = 0;
+    const childX = x + sz.w + H_GAP;
+    for (let i = 0; i < node.children.length; i++) {
+      if (i > 0) totalH += V_GAP;
+      totalH += measureSubtree(node.children[i], childX);
+    }
+    node._subH = Math.max(sz.h, totalH);
+    return node._subH;
+  }
+
+  function assignY(node, topY) {
+    if (!node.children.length || node._collapsed) {
+      node._y = topY + node._subH / 2;
+      laid.push(node);
+      return;
+    }
+    let curY = topY;
+    let totalChildH = 0;
+    for (let i = 0; i < node.children.length; i++) {
+      if (i > 0) totalChildH += V_GAP;
+      totalChildH += node.children[i]._subH;
+    }
+    if (totalChildH < node._subH) {
+      curY += (node._subH - totalChildH) / 2;
+    }
+    for (let i = 0; i < node.children.length; i++) {
+      assignY(node.children[i], curY);
+      curY += node.children[i]._subH + V_GAP;
+    }
+    const first = node.children[0]._y;
+    const last = node.children[node.children.length - 1]._y;
+    node._y = (first + last) / 2;
+    laid.push(node);
+  }
+
+  measureSubtree(rootNode, 0);
+  assignY(rootNode, 0);
+  return laid;
+}
+
+function getVisibleRoot() {
+  if (activeChapterId === "ALL") return DATA;
+  return nodeMap.get(activeChapterId) || DATA;
+}
+
+function applyTransform() {
+  viewport.setAttribute("transform", `translate(${transform.x.toFixed(1)},${transform.y.toFixed(1)}) scale(${transform.k.toFixed(4)})`);
+  zLabel.textContent = Math.round(transform.k * 100) + "%";
+}
+
+function renderMap() {
+  const root = getVisibleRoot();
+  const nodes = layoutTree(root);
+  const matchSet = new Set(matchedIds);
+  const currentMatchId = matchIndex >= 0 ? matchedIds[matchIndex] : null;
+
+  const linksHtml = [];
+  const nodesHtml = [];
+
+  for (const n of nodes) {
+    if (n.children.length && !n._collapsed) {
+      const x1 = n._x + n._w;
+      const y1 = n._y;
+      for (const ch of n.children) {
+        const pal = PALETTE[ch.group % PALETTE.length];
+        const x2 = ch._x;
+        const y2 = ch._y;
+        const mx = x1 + (x2 - x1) * 0.5;
+        linksHtml.push(`<path class="link-path" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" stroke="${pal.border}" />`);
+      }
+    }
+  }
+
+  for (const n of nodes) {
+    const pal = PALETTE[n.group % PALETTE.length];
+    const isRoot = n.depth === 0;
+    const isPin = n.depth === 2;
+    const fill = isRoot ? "#4A241C" : (isPin ? pal.light : "#FFFFFF");
+    const stroke = isRoot ? "#4A241C" : (isPin ? pal.main : pal.border);
+
+    let cls = "node-g";
+    if (n.id === selectedId) cls += " selected";
+    if (matchSet.has(n.id)) cls += " matched";
+    if (n.id === currentMatchId) cls += " current-match";
+
+    const rx = n._x;
+    const ry = n._y - n._h / 2;
+    const safeTitle = escapeXml(n.title);
+    const safeTag = escapeXml(n.tag);
+
+    let inner = `<rect class="node-rect" x="${rx}" y="${ry}" width="${n._w}" height="${n._h}" fill="${fill}" stroke="${stroke}" />`;
+    let textX = rx + 12;
+
+    if (!isRoot) {
+      inner += `<rect x="${rx + 8}" y="${ry + (n._h - 18) / 2}" width="${n._tagW - 4}" height="18" rx="4" fill="${pal.main}" opacity="${isPin ? 1 : 0.88}" />`;
+      inner += `<text class="node-tag" x="${rx + 8 + (n._tagW - 4) / 2}" y="${n._y + 4}" text-anchor="middle" fill="#FFFFFF">${safeTag}</text>`;
+      textX = rx + 10 + n._tagW;
+    }
+
+    const titleClass = isRoot ? "node-title root-title" : (isPin ? "node-title pin-title" : "node-title");
+    inner += `<text class="${titleClass}" x="${textX}" y="${n._y + 4.5}">${safeTitle}</text>`;
+
+    if (n.page) {
+      inner += `<text class="node-page" x="${rx + n._w - 10}" y="${n._y + 4}" text-anchor="end">P${escapeXml(n.page)}</text>`;
+    }
+
+    if (n.children.length) {
+      const cx = rx + n._w + 11;
+      const cy = n._y;
+      const collapsed = n._collapsed;
+      const badgeLabel = collapsed ? `+${n._descCount}` : "−";
+      const pillW = collapsed ? Math.max(22, badgeLabel.length * 6.5 + 8) : 18;
+      inner += `<rect class="toggle-circle" x="${cx - 9}" y="${cy - 9}" width="${pillW}" height="18" rx="9" fill="${collapsed ? pal.main : "#FFFFFF"}" stroke="${pal.main}" />`;
+      inner += `<text class="toggle-text" x="${cx - 9 + pillW / 2}" y="${cy}" fill="${collapsed ? "#FFFFFF" : pal.main}">${badgeLabel}</text>`;
+    }
+
+    nodesHtml.push(`<g class="${cls}" data-id="${n.id}">${inner}</g>`);
+  }
+
+  viewport.innerHTML = linksHtml.join("") + nodesHtml.join("");
+  applyTransform();
+  updateBreadcrumb(nodeMap.get(selectedId) || root);
+}
+
+function escapeXml(str) {
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function fitToView(padding = 36) {
+  const root = getVisibleRoot();
+  const nodes = layoutTree(root);
+  if (!nodes.length) return;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of nodes) {
+    minX = Math.min(minX, n._x);
+    minY = Math.min(minY, n._y - n._h / 2);
+    maxX = Math.max(maxX, n._x + n._w + (n.children.length ? 30 : 0));
+    maxY = Math.max(maxY, n._y + n._h / 2);
+  }
+  const rect = svg.getBoundingClientRect();
+  const cw = Math.max(100, rect.width - padding * 2);
+  const ch = Math.max(100, rect.height - padding * 2);
+  const tw = Math.max(1, maxX - minX);
+  const th = Math.max(1, maxY - minY);
+  const k = Math.min(1.15, Math.max(0.18, Math.min(cw / tw, ch / th)));
+  transform.k = k;
+  transform.x = padding + (cw - tw * k) / 2 - minX * k;
+  transform.y = padding + (ch - th * k) / 2 - minY * k;
+  applyTransform();
+}
+
+function centerOnNode(node) {
+  if (!node) return;
+  const rect = svg.getBoundingClientRect();
+  const k = Math.max(transform.k, 0.85);
+  transform.k = k;
+  transform.x = rect.width * 0.42 - (node._x + node._w / 2) * k;
+  transform.y = rect.height * 0.5 - node._y * k;
+  applyTransform();
+}
+
+function expandToNode(node) {
+  let cur = node._parent;
+  while (cur) {
+    cur._collapsed = false;
+    cur = cur._parent;
+  }
+}
+
+function setExpandDepth(maxDepth) {
+  const root = getVisibleRoot();
+  const baseDepth = root.depth;
+  function walk(n) {
+    n._collapsed = n.children.length > 0 && (n.depth - baseDepth) >= (maxDepth - (activeChapterId === "ALL" ? 0 : 1));
+    for (const c of n.children) walk(c);
+  }
+  walk(root);
+  renderCurrentView();
+  if (currentView === "map") fitToView();
+}
+
+function getPathString(node) {
+  const parts = [];
+  let cur = node;
+  while (cur) {
+    parts.unshift(cur.depth === 0 ? cur.title : `[${cur.tag}] ${cur.title}`);
+    cur = cur._parent;
+  }
+  return parts.join(" › ") + (node.page ? `（大车疏 P${node.page}）` : "");
+}
+
+function updateBreadcrumb(node) {
+  if (!node) return;
+  const chain = [];
+  let cur = node;
+  while (cur) { chain.unshift(cur); cur = cur._parent; }
+  const html = chain.map((c, idx) => {
+    const label = c.depth === 0 ? c.title : `${c.tag} ${c.title}`;
+    return (idx > 0 ? `<span class="crumb-sep">›</span>` : "") + `<span>${escapeXml(label)}</span>`;
+  }).join("");
+  const pageHtml = node.page ? `<span class="crumb-page">大车疏 P${escapeXml(node.page)}</span>` : "";
+  const childHtml = node.children.length ? `<span class="crumb-page" style="background:#EEF4F8;color:#1F4E79;">含 ${node._descCount} 个子科判</span>` : "";
+  breadcrumb.innerHTML = html + pageHtml + childHtml;
+}
+
+// Outline view renderer
+function renderOutline() {
+  const root = getVisibleRoot();
+  const matchSet = new Set(matchedIds);
+  function buildHtml(n) {
+    const pal = PALETTE[n.group % PALETTE.length];
+    const hasCh = n.children.length > 0;
+    const isMatched = matchSet.has(n.id);
+    const isSel = n.id === selectedId;
+    const toggleSymbol = hasCh ? (n._collapsed ? "+" : "−") : "";
+    let html = `<div class="ol-item" data-id="${n.id}">`;
+    html += `<div class="ol-row ${isMatched ? "matched" : ""} ${isSel ? "selected" : ""}" data-id="${n.id}">`;
+    html += `<span class="ol-toggle ${hasCh ? "" : "leaf"}">${toggleSymbol}</span>`;
+    html += `<span class="ol-badge" style="background:${pal.light};color:${pal.main};border:1px solid ${pal.border};">${escapeXml(n.tag)}</span>`;
+    html += `<span class="ol-title" style="${n.depth <= 2 ? "font-weight:700;" : ""}">${escapeXml(n.title)}</span>`;
+    if (hasCh && n._collapsed) html += `<span style="font-size:11px;color:#847566;">(+${n._descCount})</span>`;
+    if (n.page) html += `<span class="ol-page">大车疏 P${escapeXml(n.page)}</span>`;
+    html += `</div>`;
+    if (hasCh) {
+      html += `<div class="ol-children ${n._collapsed ? "collapsed" : ""}">`;
+      for (const ch of n.children) html += buildHtml(ch);
+      html += `</div>`;
+    }
+    html += `</div>`;
+    return html;
+  }
+  outlineRoot.innerHTML = buildHtml(root);
+  updateBreadcrumb(nodeMap.get(selectedId) || root);
+}
+
+function renderCurrentView() {
+  if (currentView === "map") {
+    svg.style.display = "block";
+    zoomControls.style.display = "flex";
+    outlineView.style.display = "none";
+    renderMap();
+  } else {
+    svg.style.display = "none";
+    zoomControls.style.display = "none";
+    outlineView.style.display = "block";
+    renderOutline();
+  }
+}
+
+// Build Chapter Quick-Jump Pills
+function initChapterPills() {
+  const bar = document.getElementById("chapter-bar");
+  const items = [{ id: "ALL", label: "全部显宗科判", group: 0 }];
+  if (DATA.children[0]) {
+    items.push({ id: DATA.children[0].id, label: "入造论初义", group: 0 });
+  }
+  if (DATA.children[1]) {
+    for (const ch of DATA.children[1].children) {
+      items.push({ id: ch.id, label: `${ch.tag} ${ch.title.replace(/品分.+$/, "")}`, group: ch.group });
+    }
+  }
+  bar.innerHTML = items.map(it => {
+    const pal = PALETTE[it.group % PALETTE.length];
+    return `<button class="pill ${it.id === activeChapterId ? "active" : ""}" data-cid="${it.id}"><span class="dot" style="background:${pal.main};"></span>${escapeXml(it.label)}</button>`;
+  }).join("");
+
+  bar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".pill");
+    if (!btn) return;
+    activeChapterId = btn.dataset.cid;
+    bar.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p === btn));
+    const root = getVisibleRoot();
+    selectedId = root.id;
+    if (activeChapterId === "ALL") {
+      // default expand to 甲
+      function resetAll(n) { n._collapsed = n.depth >= 3; n.children.forEach(resetAll); }
+      resetAll(DATA);
+    } else {
+      // expand this chapter fully up to 2 levels deep so user sees rich structure immediately
+      function expCh(n, rel = 0) {
+        n._collapsed = n.children.length > 0 && rel >= 2;
+        n.children.forEach(c => expCh(c, rel + 1));
+      }
+      expCh(root, 0);
+    }
+    renderCurrentView();
+    if (currentView === "map") fitToView();
+  });
+}
+
+// Search
+function runSearch() {
+  const q = searchInput.value.trim().toLowerCase();
+  matchedIds = [];
+  matchIndex = -1;
+  if (!q) {
+    searchCount.textContent = "";
+    renderCurrentView();
+    return;
+  }
+  const root = getVisibleRoot();
+  function walk(n) {
+    const hay = (n.tag + " " + n.title + " P" + n.page).toLowerCase();
+    if (hay.includes(q)) {
+      matchedIds.push(n.id);
+      expandToNode(n);
+    }
+    for (const c of n.children) walk(c);
+  }
+  walk(root);
+  if (matchedIds.length) {
+    matchIndex = 0;
+    selectedId = matchedIds[0];
+    searchCount.textContent = `1 / ${matchedIds.length}`;
+  } else {
+    searchCount.textContent = "0 条";
+  }
+  renderCurrentView();
+  focusCurrentMatch();
+}
+
+function focusCurrentMatch() {
+  if (matchIndex < 0 || !matchedIds.length) return;
+  const id = matchedIds[matchIndex];
+  selectedId = id;
+  searchCount.textContent = `${matchIndex + 1} / ${matchedIds.length}`;
+  const node = nodeMap.get(id);
+  expandToNode(node);
+  renderCurrentView();
+  if (currentView === "map") {
+    centerOnNode(node);
+  } else {
+    const el = outlineRoot.querySelector(`.ol-row[data-id="${id}"]`);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+searchInput.addEventListener("input", runSearch);
+searchInput.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && matchedIds.length) {
+    matchIndex = (matchIndex + (e.shiftKey ? -1 : 1) + matchedIds.length) % matchedIds.length;
+    focusCurrentMatch();
+  }
+});
+document.getElementById("btn-prev").addEventListener("click", () => {
+  if (!matchedIds.length) return;
+  matchIndex = (matchIndex - 1 + matchedIds.length) % matchedIds.length;
+  focusCurrentMatch();
+});
+document.getElementById("btn-next").addEventListener("click", () => {
+  if (!matchedIds.length) return;
+  matchIndex = (matchIndex + 1) % matchedIds.length;
+  focusCurrentMatch();
+});
+
+// Node clicks (Map)
+svg.addEventListener("click", (e) => {
+  if (didDrag) return;
+  const g = e.target.closest(".node-g");
+  if (!g) return;
+  const n = nodeMap.get(g.dataset.id);
+  if (!n) return;
+  selectedId = n.id;
+  if (n.children.length) {
+    n._collapsed = !n._collapsed;
+  }
+  renderMap();
+});
+
+// Node clicks (Outline)
+outlineRoot.addEventListener("click", (e) => {
+  const row = e.target.closest(".ol-row");
+  if (!row) return;
+  const n = nodeMap.get(row.dataset.id);
+  if (!n) return;
+  selectedId = n.id;
+  if (n.children.length) n._collapsed = !n._collapsed;
+  renderOutline();
+});
+
+// Pan & Zoom on SVG
+let isDragging = false, didDrag = false, dragStart = { x: 0, y: 0 }, origT = { x: 0, y: 0 };
+svg.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0 && e.pointerType === "mouse") return;
+  isDragging = true; didDrag = false;
+  dragStart = { x: e.clientX, y: e.clientY };
+  origT = { x: transform.x, y: transform.y };
+  svg.classList.add("dragging");
+});
+window.addEventListener("pointermove", (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - dragStart.x;
+  const dy = e.clientY - dragStart.y;
+  if (Math.hypot(dx, dy) > 4) didDrag = true;
+  transform.x = origT.x + dx;
+  transform.y = origT.y + dy;
+  applyTransform();
+});
+window.addEventListener("pointerup", () => {
+  isDragging = false;
+  svg.classList.remove("dragging");
+});
+
+svg.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  const rect = svg.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const newK = Math.min(2.6, Math.max(0.15, transform.k * factor));
+  transform.x = mx - (mx - transform.x) * (newK / transform.k);
+  transform.y = my - (my - transform.y) * (newK / transform.k);
+  transform.k = newK;
+  applyTransform();
+}, { passive: false });
+
+function zoomBy(factor) {
+  const rect = svg.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const newK = Math.min(2.6, Math.max(0.15, transform.k * factor));
+  transform.x = cx - (cx - transform.x) * (newK / transform.k);
+  transform.y = cy - (cy - transform.y) * (newK / transform.k);
+  transform.k = newK;
+  applyTransform();
+}
+
+document.getElementById("z-in").addEventListener("click", () => zoomBy(1.2));
+document.getElementById("z-out").addEventListener("click", () => zoomBy(0.83));
+document.getElementById("z-fit").addEventListener("click", () => fitToView());
+document.getElementById("btn-fit").addEventListener("click", () => {
+  if (currentView === "map") fitToView();
+});
+
+document.querySelectorAll(".btn[data-depth]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const d = parseInt(btn.dataset.depth, 10);
+    setExpandDepth(d);
+  });
+});
+
+document.getElementById("btn-view-map").addEventListener("click", () => {
+  currentView = "map";
+  document.getElementById("btn-view-map").classList.add("active");
+  document.getElementById("btn-view-outline").classList.remove("active");
+  renderCurrentView();
+  fitToView();
+});
+document.getElementById("btn-view-outline").addEventListener("click", () => {
+  currentView = "outline";
+  document.getElementById("btn-view-outline").classList.add("active");
+  document.getElementById("btn-view-map").classList.remove("active");
+  renderCurrentView();
+});
+
+document.getElementById("btn-copy-path").addEventListener("click", () => {
+  const n = nodeMap.get(selectedId) || getVisibleRoot();
+  const text = getPathString(n);
+  navigator.clipboard?.writeText(text).then(() => {
+    const btn = document.getElementById("btn-copy-path");
+    const old = btn.textContent;
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => btn.textContent = old, 1400);
+  });
+});
+
+window.addEventListener("resize", () => { if (currentView === "map") renderMap(); });
+
+initChapterPills();
+renderMap();
+fitToView();
+</script>
+</body>
+</html>

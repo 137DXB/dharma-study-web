@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>佛法学习 · 交互科判与共修阅读站</title>
+<style>
+  :root {
+    --bg: #FAF7F0;
+    --card: #FFFFFF;
+    --border: #E5DAC6;
+    --text: #27221D;
+    --muted: #6C6053;
+    --accent: #8C2D19;
+    --accent-soft: #F9EBE6;
+    --indigo: #1D456E;
+    --indigo-soft: #EAF2FA;
+    --font-serif: "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: var(--font-sans); line-height: 1.7;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: linear-gradient(135deg, #271E1A 0%, #4A241C 62%, #682E1F 100%);
+    color: #FFF9F0; padding: 38px 20px 34px; text-align: center;
+  }
+  header h1 {
+    margin: 0 0 8px; font-family: var(--font-serif); font-size: 28px; letter-spacing: 0.08em;
+  }
+  header p { margin: 0; color: #E4CEB8; font-size: 14.5px; }
+  main {
+    max-width: 960px; width: 100%; margin: 0 auto; padding: 28px 18px 60px; flex: 1;
+  }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;
+  }
+  .card {
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px 24px 22px; text-decoration: none; color: inherit;
+    box-shadow: 0 4px 18px rgba(39,34,29,0.07); transition: transform .16s, box-shadow .16s, border-color .16s;
+  }
+  .card:hover {
+    transform: translateY(-3px); box-shadow: 0 10px 28px rgba(39,34,29,0.12); border-color: var(--accent);
+  }
+  .tag {
+    display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 10px;
+    border-radius: 999px; margin-bottom: 12px;
+  }
+  .tag.map { background: var(--accent-soft); color: var(--accent); }
+  .tag.read { background: var(--indigo-soft); color: var(--indigo); }
+  .card h2 {
+    margin: 0 0 10px; font-family: var(--font-serif); font-size: 21px; color: var(--text);
+  }
+  .card p { margin: 0 0 16px; font-size: 14px; color: var(--muted); }
+  .feats {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px;
+  }
+  .feats span {
+    font-size: 12px; background: #F5EFE2; color: #574B3E; padding: 2px 9px; border-radius: 6px;
+  }
+  .cta {
+    font-size: 14px; font-weight: 700; color: var(--accent); display: inline-flex; align-items: center; gap: 6px;
+  }
+  footer {
+    text-align: center; padding: 18px; font-size: 12.5px; color: var(--muted);
+    border-top: 1px solid var(--border); background: #F5EFE2;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>佛法学习 · 交互科判与共修阅读站</h1>
+    <p>公开法本交互式科判图谱与手机自适应共修阅读页面（托管于 GitHub Pages）</p>
+  </header>
+  <main>
+    <div class="grid">
+      <a class="card" href="./xinxing-xiuxi-kepan.html">
+        <div>
+          <span class="tag map">🗺️ 可缩放交互科判图谱</span>
+          <h2>大圆满心性休息大车疏 · 科判</h2>
+          <p>全知无垢光尊者造论 · 索达吉堪布译讲。完整收录显宗「入造论初义」及第一品《暇满难得》至第八品《发菩提心》全部 482 个科判节点与原书页码。</p>
+          <div class="feats">
+            <span>482 个科判节点</span><span>滚轮缩放拖拽</span><span>按品一键聚焦</span><span>关键词搜索</span><span>导图/大纲双视图</span>
+          </div>
+        </div>
+        <span class="cta">立即打开交互图谱 →</span>
+      </a>
+
+      <a class="card" href="./zhonglun-pin1.html">
+        <div>
+          <span class="tag read">📖 共修交互阅读站</span>
+          <h2>中观根本慧论讲解 · 第一品 观因缘品</h2>
+          <p>龙树菩萨造论 · 麦彭仁波切注释 · 索达吉堪布译讲（2023年版公开教材）。完整收录第一品第 3—8 课全部科判、18 组颂词、324 段正文与 44 条原书脚注。</p>
+          <div class="feats">
+            <span>可折叠科判目录</span><span>全文高亮搜索</span><span>仅看科判与颂词</span><span>点击弹窗看脚注</span><span>护眼夜间模式</span>
+          </div>
+        </div>
+        <span class="cta">立即进入阅读站 →</span>
+      </a>
+    </div>
+  </main>
+  <footer>仅收录公开出版法本与科判 · 支持电脑与手机浏览器直接访问</footer>
+</body>
+</html>
