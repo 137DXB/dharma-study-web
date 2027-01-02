@@ -1,29 +1,23 @@
-// Zen Audio Engine v2: iPadOS/iOS Safari Bulletproof Web Audio + Smart Chinese SpeechSynthesis
+// Zen Audio Engine v3: Studio Gemini MP3 Player (100% iPad/iOS/PC compatible) + Web Audio Zen Chimes
 window.ZenAudio = (function () {
   let ctx = null;
   let audioUnlocked = false;
   let soundEnabled = true;
   let speechRate = 1.0;
-  let preferredVoice = null;
-  let activeUtterance = null;
-  let isSpeaking = false;
-  let highlightTimer = null;
+  let isPlayingVoice = false;
 
-  // Detect iPadOS (including desktop-UA iPadOS reporting MacIntel) & iOS
-  const isAppleTouch =
-    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // Single persistent HTML5 Audio element — rock-solid on iPadOS/iOS Safari
+  const player = new Audio();
+  player.preload = 'auto';
+  player.setAttribute('playsinline', '');
 
-  // Tiny silent WAV data URI to shift iPadOS Safari into Media Playback audio session
-  const SILENT_WAV =
-    'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-  let silentEl = null;
+  let onSegCallback = null;
+  let onEndCallback = null;
+  let segCumRatios = [];
 
   function configureAudioSession() {
     if ('audioSession' in navigator) {
-      try {
-        navigator.audioSession.type = 'playback';
-      } catch (e) {}
+      try { navigator.audioSession.type = 'playback'; } catch (e) {}
     }
   }
 
@@ -39,7 +33,6 @@ window.ZenAudio = (function () {
     return ctx;
   }
 
-  // Unlock iPadOS/iOS Web Audio synchronously on first touch/click
   function unlockAudio() {
     if (audioUnlocked) return;
     configureAudioSession();
@@ -51,17 +44,6 @@ window.ZenAudio = (function () {
         src.buffer = buf;
         src.connect(c.destination);
         src.start(0);
-      } catch (e) {}
-    }
-    if (isAppleTouch) {
-      try {
-        if (!silentEl) {
-          silentEl = document.createElement('audio');
-          silentEl.setAttribute('playsinline', '');
-          silentEl.src = SILENT_WAV;
-        }
-        const p = silentEl.play();
-        if (p && p.catch) p.catch(() => {});
       } catch (e) {}
     }
     audioUnlocked = true;
@@ -83,8 +65,7 @@ window.ZenAudio = (function () {
     }
   }
 
-  // Warm Tibetan singing bowl chime
-  function playBowl(freq = 396, duration = 2.0) {
+  function playBowl(freq = 396, duration = 1.8) {
     withRunningCtx((c) => {
       const now = c.currentTime;
       const harmonics = [
@@ -108,7 +89,6 @@ window.ZenAudio = (function () {
     });
   }
 
-  // Gentle wooden-fish tap
   function playWoodfish(pitch = 520) {
     withRunningCtx((c) => {
       const now = c.currentTime;
@@ -127,59 +107,42 @@ window.ZenAudio = (function () {
     });
   }
 
-  // Ascending pentatonic success chime
   function playSuccess() {
     if (!soundEnabled) return;
-    const notes = [523.25, 659.25, 783.99];
-    notes.forEach((n, i) => {
+    [523.25, 659.25, 783.99].forEach((n, i) => {
       setTimeout(() => playBowl(n, 1.1), i * 110);
     });
   }
 
-  // Soft low wood knock for gentle hint
   function playHint() {
     playWoodfish(310);
     setTimeout(() => playWoodfish(260), 110);
   }
 
-  function pickChineseVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const zhVoices = voices.filter((v) => /zh|cmn|chinese|普通话/i.test((v.lang || '') + ' ' + (v.name || '')));
-    if (!zhVoices.length) return null;
+  // Sync highlighted transcript sentence with MP3 playback progress
+  player.addEventListener('timeupdate', () => {
+    if (!isPlayingVoice || !onSegCallback || !segCumRatios.length || !player.duration) return;
+    const ratio = player.currentTime / player.duration;
+    let idx = segCumRatios.findIndex((r) => ratio < r);
+    if (idx < 0) idx = segCumRatios.length - 1;
+    onSegCallback(idx);
+  });
 
-    // On iPadOS/iOS, strongly prefer locally installed voices so Safari never falls silent
-    const pool = isAppleTouch
-      ? (zhVoices.filter((v) => v.localService).length ? zhVoices.filter((v) => v.localService) : zhVoices)
-      : zhVoices;
-
-    const priority = isAppleTouch
-      ? ['Tingting', 'Ting-Ting', 'Li-mu', 'Yu-shu', 'Meijia', 'zh-CN', 'zh_CN', 'zh-TW']
-      : ['Xiaoxiao', 'Yunxi', 'Google 普通话', 'Tingting', 'Microsoft', 'zh-CN'];
-
-    for (const p of priority) {
-      const hit = pool.find((v) => ((v.name || '') + ' ' + (v.lang || '')).includes(p));
-      if (hit) return hit;
-    }
-    return pool[0];
-  }
-
-  if ('speechSynthesis' in window) {
-    preferredVoice = pickChineseVoice();
-    window.speechSynthesis.onvoiceschanged = () => {
-      preferredVoice = pickChineseVoice();
-    };
-  }
-
-  function clearHighlightTimer() {
-    if (highlightTimer) {
-      clearInterval(highlightTimer);
-      highlightTimer = null;
-    }
-  }
+  player.addEventListener('ended', () => {
+    isPlayingVoice = false;
+    document.querySelectorAll('.spoken-seg.speaking').forEach((el) => el.classList.remove('speaking'));
+    if (onEndCallback) onEndCallback();
+  });
 
   function stopSpeak() {
-    clearHighlightTimer();
+    isPlayingVoice = false;
+    onSegCallback = null;
+    onEndCallback = null;
+    segCumRatios = [];
+    try {
+      player.pause();
+      player.currentTime = 0;
+    } catch (e) {}
     if ('speechSynthesis' in window) {
       try {
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
@@ -187,121 +150,51 @@ window.ZenAudio = (function () {
         }
       } catch (e) {}
     }
-    activeUtterance = null;
-    isSpeaking = false;
     document.querySelectorAll('.spoken-seg.speaking').forEach((el) => el.classList.remove('speaking'));
   }
 
-  function createUtterance(text) {
-    const u = new SpeechSynthesisUtterance(text);
+  // Primary method: Play pre-generated studio-quality Gemini MP3 clip
+  function playClip(clipId, segments, onSegment, onEnd) {
+    unlockAudio();
+    stopSpeak();
+    isPlayingVoice = true;
+    onSegCallback = onSegment || null;
+    onEndCallback = onEnd || null;
+
+    if (segments && segments.length) {
+      const total = segments.reduce((s, x) => s + x.length, 0) || 1;
+      let acc = 0;
+      segCumRatios = segments.map((x) => {
+        acc += x.length;
+        return acc / total;
+      });
+      if (onSegCallback) onSegCallback(0);
+    } else {
+      segCumRatios = [];
+    }
+
+    player.src = `./audio/${clipId}.mp3?v=3`;
+    player.playbackRate = speechRate;
+    const p = player.play();
+    if (p && p.catch) {
+      p.catch(() => {
+        // Fallback to browser TTS if MP3 fails
+        if (segments && segments.length) fallbackSpeak(segments.join(' '));
+      });
+    }
+  }
+
+  function fallbackSpeak(text) {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(String(text));
     u.lang = 'zh-CN';
     u.rate = speechRate;
-    u.volume = 1.0;
-    if (!preferredVoice) preferredVoice = pickChineseVoice();
-    if (preferredVoice) u.voice = preferredVoice;
-    return u;
-  }
-
-  // Speak an array of sentences with highlight callback; iPadOS-safe single-utterance mode
-  function speakSegments(segments, onSegment, onEnd) {
-    if (!('speechSynthesis' in window)) {
-      alert('当前浏览器暂不支持语音合成，建议使用 Safari / Edge / Chrome 打开。');
-      return;
-    }
-    unlockAudio();
-    const wasActive = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-    stopSpeak();
-    if (!segments || !segments.length) return;
-    isSpeaking = true;
-
-    function launch() {
-      if (!isSpeaking) return;
-      // On iPadOS/iOS, speak ONE combined utterance so Safari never drops segment 2+
-      if (isAppleTouch) {
-        const fullText = segments.join(' ');
-        const u = createUtterance(fullText);
-        activeUtterance = u;
-        let segIdx = 0;
-        if (onSegment) onSegment(0);
-
-        // Estimate highlight pacing smoothly across segments on iPadOS
-        const totalChars = Math.max(1, fullText.length);
-        const approxTotalMs = (totalChars / (4.3 * speechRate)) * 1000;
-        const startTime = Date.now();
-        const cumLengths = [];
-        let acc = 0;
-        segments.forEach((s) => { acc += s.length + 1; cumLengths.push(acc); });
-
-        clearHighlightTimer();
-        highlightTimer = setInterval(() => {
-          if (!isSpeaking) { clearHighlightTimer(); return; }
-          const elapsed = Date.now() - startTime;
-          const estChar = (elapsed / approxTotalMs) * totalChars;
-          const nextIdx = cumLengths.findIndex((c) => estChar < c);
-          if (nextIdx >= 0 && nextIdx !== segIdx) {
-            segIdx = nextIdx;
-            if (onSegment) onSegment(segIdx);
-          }
-        }, 250);
-
-        u.onend = () => {
-          clearHighlightTimer();
-          isSpeaking = false;
-          if (onEnd) onEnd();
-        };
-        u.onerror = () => {
-          clearHighlightTimer();
-          isSpeaking = false;
-          if (onEnd) onEnd();
-        };
-        window.speechSynthesis.speak(u);
-        try { window.speechSynthesis.resume(); } catch (e) {}
-        return;
-      }
-
-      // Desktop browsers: precise per-segment chaining
-      let idx = 0;
-      function next() {
-        if (!isSpeaking || idx >= segments.length) {
-          isSpeaking = false;
-          if (onEnd) onEnd();
-          return;
-        }
-        if (onSegment) onSegment(idx);
-        const u = createUtterance(segments[idx]);
-        activeUtterance = u;
-        u.onend = () => { idx += 1; next(); };
-        u.onerror = () => { isSpeaking = false; if (onEnd) onEnd(); };
-        window.speechSynthesis.speak(u);
-      }
-      next();
-    }
-
-    // Crucial iPadOS fix: if cancel() just ran, give Safari 60ms before speaking again;
-    // if nothing was playing, call speak() synchronously inside the tap gesture!
-    if (wasActive) {
-      setTimeout(launch, 60);
-    } else {
-      launch();
-    }
-  }
-
-  function speakText(text, onEnd) {
-    if (isAppleTouch) {
-      speakSegments([String(text)], null, onEnd);
-      return;
-    }
-    const parts = String(text)
-      .split(/(?<=[。！？；\n])/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-    speakSegments(parts.length ? parts : [text], null, onEnd);
+    window.speechSynthesis.speak(u);
   }
 
   function testAudio() {
-    unlockAudio();
-    playBowl(432, 1.5);
-    speakText('声音正常，欢迎轻松学习入行论第九品智慧品！');
+    playBowl(432, 1.3);
+    playClip('test');
   }
 
   return {
@@ -309,15 +202,17 @@ window.ZenAudio = (function () {
     playWoodfish,
     playSuccess,
     playHint,
-    speakSegments,
-    speakText,
+    playClip,
+    speakText: (text) => fallbackSpeak(text),
     stopSpeak,
     testAudio,
-    isAppleTouch: () => isAppleTouch,
-    isSpeaking: () => isSpeaking,
+    isSpeaking: () => isPlayingVoice,
     setSoundEnabled: (v) => { soundEnabled = !!v; },
     getSoundEnabled: () => soundEnabled,
-    setRate: (r) => { speechRate = r; },
+    setRate: (r) => {
+      speechRate = r;
+      try { player.playbackRate = r; } catch (e) {}
+    },
     getRate: () => speechRate
   };
 })();

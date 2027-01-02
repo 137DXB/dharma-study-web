@@ -55,7 +55,7 @@
     } else {
       bar.innerHTML = `
         <div><strong>🎧 NotebookLM 播客挂载位已就绪</strong> · ${DATA.meta.podcastNote}</div>
-        <span style="font-size:12px; background:var(--bg-soft); padding:3px 10px; border-radius:999px;">当前已启用网页语音伴读</span>
+        <span style="font-size:12px; background:var(--sage-soft); color:var(--sage); font-weight:700; padding:3px 10px; border-radius:999px;">✨ 已升级 Gemini 真人感 MP3 配音（iPad/手机全平台有声）</span>
       `;
     }
   }
@@ -88,15 +88,16 @@
     saveState();
   }
 
-  // ---------- Speak Helper with Highlight ----------
-  function bindSpokenBox(btnId, segs, boxId) {
+  // ---------- Speak Helper with Highlight (Gemini Studio MP3) ----------
+  function bindSpokenBox(btnId, clipId, segs, boxId) {
     const btn = document.getElementById(btnId);
     const box = document.getElementById(boxId);
     if (!btn || !box) return;
     box.innerHTML = segs.map((s, i) => `<span class="spoken-seg" data-seg="${i}">${s}</span>`).join(' ');
     btn.addEventListener('click', () => {
-      Audio.playBowl(432, 1.3);
-      Audio.speakSegments(
+      Audio.playBowl(432, 1.1);
+      Audio.playClip(
+        clipId,
         segs,
         (idx) => {
           box.querySelectorAll('.spoken-seg').forEach((el) => el.classList.toggle('speaking', Number(el.dataset.seg) === idx));
@@ -146,7 +147,7 @@
             <div class="verse-text">此等一切支，佛为智慧说，<br/>故欲息苦者，当启空性慧。</div>
             <div class="verse-plain">白话直译：前文宣说的一切支分，都是佛陀为生起出世间空性智慧而说；想要连根息灭轮回痛苦者，务必开启空性慧！</div>
           </div>
-          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(396,1.6); ZenAudio.speakText('此等一切支，佛为智慧说，故欲息苦者，当启空性慧。')">🎵 诵读根本颂</button>
+          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(396,1.2); ZenAudio.playClip('scene1')">🎵 听颂与精讲</button>
         </div>
 
         <div class="narration-box" id="narrationS1"></div>
@@ -205,7 +206,7 @@
       </div>
     `;
 
-    bindSpokenBox('btnSpeakS1', segs, 'narrationS1');
+    bindSpokenBox('btnSpeakS1', 'scene1', segs, 'narrationS1');
 
     function drawCommentary(mode) {
       const box = document.getElementById('commentaryVisual');
@@ -317,7 +318,7 @@
             <div class="verse-text">世俗与胜义，许之为二谛。<br/>胜义非心境，说心是世俗。</div>
             <div class="verse-plain">白话直译：假象世俗谛与真相胜义谛合称二谛。胜义绝非分别心与语言的对境，凡属心识境界皆是世俗。</div>
           </div>
-          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(432,1.6); ZenAudio.speakText('世俗与胜义，许之为二谛。胜义非心境，说心是世俗。')">🎵 诵读根本颂</button>
+          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(432,1.2); ZenAudio.playClip('scene2')">🎵 听颂与精讲</button>
         </div>
 
         <div class="narration-box" id="narrationS2"></div>
@@ -406,7 +407,7 @@
       </div>
     `;
 
-    bindSpokenBox('btnSpeakS2', segs, 'narrationS2');
+    bindSpokenBox('btnSpeakS2', 'scene2', segs, 'narrationS2');
 
     const slider = document.getElementById('lensSlider');
     const solid = document.getElementById('svgSolidCup');
@@ -496,7 +497,7 @@
             <div class="verse-text">世间见二种，瑜伽及平凡。<br/>瑜伽世间破，平凡世间者，<br/>复因慧差别，层层更超胜。</div>
             <div class="verse-plain">白话直译：能见者分内道瑜伽士与平凡世人；瑜伽智慧破平凡谬见，内道四宗亦因空性慧深浅层层超胜！</div>
           </div>
-          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(460,1.6); ZenAudio.speakText('世间见二种，瑜伽及平凡。瑜伽世间破，平凡世间者，复因慧差别，层层更超胜。')">🎵 诵读根本颂</button>
+          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(460,1.2); ZenAudio.playClip('scene3')">🎵 听颂与精讲</button>
         </div>
 
         <div class="narration-box" id="narrationS3"></div>
@@ -564,7 +565,7 @@
       </div>
     `;
 
-    bindSpokenBox('btnSpeakS3', segs, 'narrationS3');
+    bindSpokenBox('btnSpeakS3', 'scene3', segs, 'narrationS3');
 
     const coords = {
       1: [176, 278],
@@ -645,7 +646,7 @@
             <div class="verse-text">以二同许喻，为果不观察。</div>
             <div class="verse-plain">白话直译：① 凭双方共同承认的梦幻八喻即可破实执；② 为证佛果，在未经胜义观察的世俗中仍须精进修道！</div>
           </div>
-          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(490,1.6); ZenAudio.speakText('以二同许喻，为果不观察。')">🎵 诵读根本颂</button>
+          <button class="pill-btn" type="button" onclick="ZenAudio.playBowl(490,1.2); ZenAudio.playClip('scene4')">🎵 听颂与精讲</button>
         </div>
 
         <div class="narration-box" id="narrationS4"></div>
@@ -720,7 +721,7 @@
       </div>
     `;
 
-    bindSpokenBox('btnSpeakS4', segs, 'narrationS4');
+    bindSpokenBox('btnSpeakS4', 'scene4', segs, 'narrationS4');
 
     // Scale Logic
     let rightCount = 0;
@@ -763,7 +764,7 @@
       box.style.display = 'block';
       box.style.animation = 'fadeIn .35s ease';
       Audio.playSuccess();
-      Audio.speakText('难道你睡觉就不是如梦如幻吗？为果不观察，做噩梦受苦时必须精勤求醒，如梦的痛苦正要靠如梦的修道才能遣除！');
+      Audio.playClip('wake');
     });
 
     document.getElementById('prevS4').addEventListener('click', () => renderScene(2));
@@ -808,7 +809,7 @@
 
     document.getElementById('btnSpeakOpp').addEventListener('click', () => {
       Audio.playWoodfish(460);
-      Audio.speakText(cur.speech);
+      Audio.playClip('arena' + cur.id);
     });
 
     document.querySelectorAll('#arenaChoices .choice-btn').forEach((btn) => {
@@ -870,7 +871,7 @@
                 <div class="q-title">${item.q}</div>
               </div>
               <div class="card-actions">
-                <button class="pill-btn" type="button" data-speak-q="${item.num}">🔊 听题目</button>
+                <button class="pill-btn" type="button" data-speak-q="${item.num}">🔊 听真人速答</button>
                 <button class="btn-primary" style="padding:8px 14px; font-size:13px;" type="button" data-flip="${item.num}">翻看 30 秒速答 ↻</button>
               </div>
             </div>
@@ -902,17 +903,15 @@
 
     grid.querySelectorAll('[data-speak-q]').forEach((b) => {
       b.addEventListener('click', () => {
-        const it = DATA.lesson153.questions.find((x) => x.num === Number(b.dataset.speakQ));
         Audio.playWoodfish(480);
-        Audio.speakText(`思考题第${it.num}题：` + it.q);
+        Audio.playClip('q' + b.dataset.speakQ);
       });
     });
 
     grid.querySelectorAll('[data-speak-a]').forEach((b) => {
       b.addEventListener('click', () => {
-        const it = DATA.lesson153.questions.find((x) => x.num === Number(b.dataset.speakA));
         Audio.playBowl(440, 1.0);
-        Audio.speakText(it.skeleton);
+        Audio.playClip('q' + b.dataset.speakA);
       });
     });
 
@@ -997,8 +996,8 @@
 
     // Hero actions
     document.getElementById('btnWelcomeSpeak').addEventListener('click', () => {
-      Audio.playBowl(396, 2.0);
-      Audio.speakSegments(DATA.welcomeSpeech);
+      Audio.playBowl(396, 1.6);
+      Audio.playClip('welcome');
     });
     document.getElementById('btnJumpArena').addEventListener('click', () => switchTab('arena'));
 
