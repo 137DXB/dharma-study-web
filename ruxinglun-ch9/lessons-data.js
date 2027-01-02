@@ -4,9 +4,26 @@ window.CH9_DATA = {
   meta: {
     title: '入菩萨行论 · 第九品 智慧品',
     subtitle: '第 153 课｜立二谛、明阶梯、启战幕',
-    podcastUrl: './audio/lesson153-podcast.mp3?v=4',
-    podcastTitle: '🎧 《用空性打败噩梦》· 第 153 课双人轻松播客（Gemini 双主播精制版）',
-    podcastNote: '紧扣索上师、智诚堪布与《善说海》《澄清宝珠论》原典，散步闭眼 5 分钟听透全课！'
+    podcasts: [
+      {
+        id: 'notebooklm',
+        badge: '🎙️ NotebookLM 原声生成 · 19分32秒',
+        badgeBg: 'var(--indigo-soft)',
+        badgeColor: 'var(--indigo)',
+        title: '《用空性打败噩梦》深度畅聊版',
+        note: '来自 Google NotebookLM（音频概览）原声导出，适合散步、家务深度磨耳朵。',
+        url: './audio/lesson153-notebooklm.mp3?v=5'
+      },
+      {
+        id: 'aistudio',
+        badge: '⚡ Google AI Studio (Gemini TTS) 合成 · 8分25秒',
+        badgeBg: 'var(--sage-soft)',
+        badgeColor: 'var(--sage)',
+        title: '第 153 课 4 颂精华速听版',
+        note: '由 AI 依四源讲义自编对谈脚本＋Google AI Studio TTS 合成（非 NotebookLM 原版），适合共修前快速串讲。',
+        url: './audio/lesson153-podcast.mp3?v=5'
+      }
+    ]
   },
 
   welcomeSpeech: [

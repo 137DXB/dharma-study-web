@@ -47,23 +47,37 @@
   // ---------- Podcast Bar ----------
   function renderPodcastBar() {
     const bar = document.getElementById('podcastBar');
-    if (DATA.meta.podcastUrl) {
+    const list = (DATA.meta && DATA.meta.podcasts) || [];
+    if (list.length) {
+      bar.style.display = 'block';
+      bar.style.padding = '0';
+      bar.style.border = 'none';
+      bar.style.background = 'transparent';
       bar.innerHTML = `
-        <div style="flex:1; min-width:220px;">
-          <strong>${DATA.meta.podcastTitle || '🎧 本课双人中文播客'}</strong>
-          <div style="font-size:12px; color:var(--muted); margin-top:2px;">${DATA.meta.podcastNote}</div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:12px; width:100%;">
+          ${list.map((p) => `
+            <div style="background:var(--card); border:1.5px solid var(--border); border-radius:14px; padding:13px 15px; display:flex; flex-direction:column; gap:8px; box-shadow:var(--shadow);">
+              <div>
+                <span style="display:inline-block; font-size:11.5px; font-weight:700; padding:2px 9px; border-radius:999px; background:${p.badgeBg}; color:${p.badgeColor}; margin-bottom:5px;">${p.badge}</span>
+                <div style="font-weight:700; font-size:14.5px; color:var(--text);">${p.title}</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px; line-height:1.5;">${p.note}</div>
+              </div>
+              <audio class="podcast-player" data-pod="${p.id}" controls preload="metadata" playsinline src="${p.url}" style="width:100%; height:36px;"></audio>
+            </div>
+          `).join('')}
         </div>
-        <audio id="podcastAudio" controls preload="metadata" playsinline src="${DATA.meta.podcastUrl}" style="min-width:260px; flex:1;"></audio>
       `;
-      const pa = document.getElementById('podcastAudio');
-      if (pa) {
-        pa.addEventListener('play', () => Audio.stopSpeak());
-      }
+      const players = Array.from(bar.querySelectorAll('.podcast-player'));
+      players.forEach((el) => {
+        el.addEventListener('play', () => {
+          Audio.stopSpeak();
+          players.forEach((other) => {
+            if (other !== el && !other.paused) other.pause();
+          });
+        });
+      });
     } else {
-      bar.innerHTML = `
-        <div><strong>🎧 NotebookLM 播客挂载位已就绪</strong> · ${DATA.meta.podcastNote}</div>
-        <span style="font-size:12px; background:var(--sage-soft); color:var(--sage); font-weight:700; padding:3px 10px; border-radius:999px;">✨ 已升级 Gemini 真人感 MP3 配音（iPad/手机全平台有声）</span>
-      `;
+      bar.innerHTML = `<div><strong>🎧 播客音频位</strong> · 暂无播客音频</div>`;
     }
   }
 
