@@ -49,9 +49,16 @@
     const bar = document.getElementById('podcastBar');
     if (DATA.meta.podcastUrl) {
       bar.innerHTML = `
-        <div><strong>🎧 本课 NotebookLM 双人播客音频</strong><span> · 适合散步/闭眼轻松听</span></div>
-        <audio controls preload="metadata" src="${DATA.meta.podcastUrl}"></audio>
+        <div style="flex:1; min-width:220px;">
+          <strong>${DATA.meta.podcastTitle || '🎧 本课双人中文播客'}</strong>
+          <div style="font-size:12px; color:var(--muted); margin-top:2px;">${DATA.meta.podcastNote}</div>
+        </div>
+        <audio id="podcastAudio" controls preload="metadata" playsinline src="${DATA.meta.podcastUrl}" style="min-width:260px; flex:1;"></audio>
       `;
+      const pa = document.getElementById('podcastAudio');
+      if (pa) {
+        pa.addEventListener('play', () => Audio.stopSpeak());
+      }
     } else {
       bar.innerHTML = `
         <div><strong>🎧 NotebookLM 播客挂载位已就绪</strong> · ${DATA.meta.podcastNote}</div>

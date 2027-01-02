@@ -4,8 +4,9 @@ window.CH9_DATA = {
   meta: {
     title: '入菩萨行论 · 第九品 智慧品',
     subtitle: '第 153 课｜立二谛、明阶梯、启战幕',
-    podcastUrl: '', // 未来放入 NotebookLM 导出的 MP3 路径，如 './audio/lesson153-podcast.mp3'
-    podcastNote: '预留 NotebookLM 播客音频位：随时可将本课生成的双人中文播客 MP3 接入此处，散步闭眼也能听！'
+    podcastUrl: './audio/lesson153-podcast.mp3?v=4',
+    podcastTitle: '🎧 《用空性打败噩梦》· 第 153 课双人轻松播客（Gemini 双主播精制版）',
+    podcastNote: '紧扣索上师、智诚堪布与《善说海》《澄清宝珠论》原典，散步闭眼 5 分钟听透全课！'
   },
 
   welcomeSpeech: [
