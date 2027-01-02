@@ -1003,6 +1003,10 @@
     document.getElementById('btnJumpArena').addEventListener('click', () => switchTab('arena'));
 
     // Topbar buttons
+    document.getElementById('btnTestAudio').addEventListener('click', () => {
+      Audio.testAudio();
+    });
+
     document.getElementById('btnSound').addEventListener('click', function () {
       const next = !Audio.getSoundEnabled();
       Audio.setSoundEnabled(next);
