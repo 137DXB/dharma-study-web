@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>入菩萨行论 · 第九品 智慧品｜轻松互动学习站</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Utility Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="../" title="返回佛法学习总站">
+        <div class="brand-badge">智</div>
+        <div>
+          <span class="brand-title">入行论 · 第九品 智慧品</span>
+          <span class="brand-sub">迪拜共修轻松互动站 · 战役一 第 153 课</span>
+        </div>
+      </a>
+      <div class="controls">
+        <button id="btnSound" class="pill-btn active" type="button">🔊 音效开</button>
+        <button id="btnRate" class="pill-btn" type="button">🗣️ 语速 1.0x</button>
+        <button id="btnStopVoice" class="pill-btn" type="button">⏹ 停读</button>
+        <button id="btnNight" class="pill-btn" type="button">🌙 护眼</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="hero-media">
+        <img src="./images/hero-ch9.jpg" alt="手绘水墨小沙弥手捧莲灯沿六级石阶上行，池中水月微澜" />
+        <span class="hero-tag">战役一 · 第 153 课（颂 1–4）</span>
+      </div>
+      <div class="hero-body">
+        <h1>轻松推开《智慧品》的第一扇门</h1>
+        <p class="hero-desc">
+          不用硬啃十层科判！先听 30 秒语音破冰，再玩 4 组手绘简笔画与可交互小动画（二谛透视茶杯、六层见解阶梯、同许喻天平、噩梦求醒），最后上辩经擂台拆招、刷 9 张共修思考题翻转卡。
+        </p>
+        <div class="hero-actions">
+          <button id="btnWelcomeSpeak" class="btn-primary" type="button">🎧 30 秒语音破冰导读</button>
+          <button id="btnJumpArena" class="btn-soft" type="button">⚔️ 去辩经擂台玩玩</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NotebookLM Podcast Slot -->
+    <div id="podcastBar" class="podcast-bar"></div>
+  </section>
+
+  <!-- Progress Strip -->
+  <section class="progress-strip">
+    <div class="progress-box">
+      <div class="progress-stats">
+        <span class="stat-chip">🎨 动画剧场 <b id="statScenes">0/4</b></span>
+        <span class="stat-chip">⚔️ 辩经擂台 <b id="statArena">0/4</b></span>
+        <span class="stat-chip">🎤 思考题掌握 <b id="statQuiz">0/9</b></span>
+      </div>
+      <div class="progress-track" aria-label="学习进度">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Navigation Tabs -->
+  <nav class="nav-tabs" role="tablist">
+    <button class="tab-btn active" data-tab="theater" type="button">🎨 动画剧场（153课）</button>
+    <button class="tab-btn" data-tab="arena" type="button">⚔️ 辩经擂台（4关）</button>
+    <button class="tab-btn" data-tab="quiz" type="button">🎤 思考题翻转卡（9题）</button>
+    <button class="tab-btn" data-tab="map" type="button">🗺️ 全品与战役地图</button>
+  </nav>
+
+  <main>
+    <!-- PANEL 1: INTERACTIVE THEATER -->
+    <section id="panel-theater" class="panel active">
+      <div class="scene-nav" id="sceneNav">
+        <button class="scene-pill active" data-scene="0" type="button">
+          <strong>第一幕 · 启空性慧</strong>
+          <span>颂1｜国王四兵与象/罗汉</span>
+        </button>
+        <button class="scene-pill" data-scene="1" type="button">
+          <strong>第二幕 · 二谛透视镜</strong>
+          <span>颂2｜茶杯的显现与空性</span>
+        </button>
+        <button class="scene-pill" data-scene="2" type="button">
+          <strong>第三幕 · 六层见解梯</strong>
+          <span>颂3–4上｜上上层层破下下</span>
+        </button>
+        <button class="scene-pill" data-scene="3" type="button">
+          <strong>第四幕 · 天平与醒梦</strong>
+          <span>颂4｜同许喻与为果不观察</span>
+        </button>
+      </div>
+      <div id="sceneContainer"></div>
+    </section>
+
+    <!-- PANEL 2: DEBATE ARENA -->
+    <section id="panel-arena" class="panel">
+      <div id="arenaContainer" class="arena-card"></div>
+    </section>
+
+    <!-- PANEL 3: 9 STUDY QUESTIONS FLIPCARDS -->
+    <section id="panel-quiz" class="panel">
+      <div class="q-toolbar">
+        <div class="seg-toggle" id="quizFilter">
+          <button class="seg-btn active" data-filter="all" type="button">全部 9 题</button>
+          <button class="seg-btn" data-filter="todo" type="button">待巩固</button>
+          <button class="seg-btn" data-filter="done" type="button">已掌握</button>
+        </div>
+        <button id="btnResetFlips" class="pill-btn" type="button">🔄 全部翻回正面</button>
+      </div>
+      <div id="quizGrid" class="q-grid"></div>
+    </section>
+
+    <!-- PANEL 4: MACRO 6-CAMPAIGN & CAMPAIGN 1 MAP -->
+    <section id="panel-map" class="panel">
+      <div class="scene-card" style="margin-bottom: 18px;">
+        <span class="scene-kicker">全品宏观架构（第 153–190 课｜共 38 课）</span>
+        <h2 class="scene-title" style="margin-bottom: 12px;">六大战役全景地图（告别十层科判迷宫）</h2>
+        <div id="campaignsGrid" class="map-grid"></div>
+      </div>
+
+      <div class="scene-card" style="margin-bottom: 18px;">
+        <span class="scene-kicker">当前分块：战役一（第 153–156 课前半｜14 颂）</span>
+        <h2 class="scene-title" style="margin-bottom: 6px;">迎战“世俗质疑八连发”攻防路线</h2>
+        <p style="margin:0 0 10px; font-size:13.5px; color:var(--muted);">
+          只要守住一把总钥匙——<b>显现不破，实执必破（胜义观察无实，世俗不观如幻）</b>，这 8 个回合一招通吃！
+        </p>
+        <div id="c1Rounds" class="round-list"></div>
+      </div>
+
+      <div class="scene-card">
+        <span class="scene-kicker">对手底牌速查</span>
+        <h2 class="scene-title" style="margin-bottom: 12px;">全品常见交锋宗派“死穴卡”</h2>
+        <div id="opponentsGrid" class="map-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    《入菩萨行论·第九品 智慧品》互动学习辅助站 · 仅收录公开根本颂与原创学习摘要 · <a href="../">返回佛法学习总站</a>
+  </footer>
+
+  <script src="./audio-engine.js"></script>
+  <script src="./lessons-data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
